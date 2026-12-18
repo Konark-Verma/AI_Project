@@ -1,0 +1,590 @@
+/* ==========================================================================
+   TravelPlanner AI — Auth & 2-Step OTP Verification Stylesheet
+   Matches index.html, search.html & result.html Lagoon + stone/dark theme.
+   ========================================================================== */
+
+:root {
+  --sol-paper: #efefed;
+  --sol-panel: #e6e6e2;
+  --sol-card: #f8f8f6;
+  --sol-ink: #141414;
+  --sol-soft: #43433f;
+  --sol-muted: #575752;
+  --sol-accent: #1aa59a;
+  --sol-accent-ink: #0f6b63;
+  --sol-button: #123b3a;
+  --sol-on-button: #ffffff;
+  --sol-line: rgba(20, 20, 20, 0.11);
+  --sol-line2: rgba(20, 20, 20, 0.2);
+  --sol-shadow: 0 1px 2px rgba(20, 20, 20, 0.06), 0 14px 34px -14px rgba(20, 20, 20, 0.18);
+  --sol-nav: 66px;
+  --sol-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+  --sol-font: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+.sol-root[data-theme="dark"] {
+  --sol-paper: #111111;
+  --sol-panel: #171717;
+  --sol-card: #1d1d1c;
+  --sol-ink: #f1f1ee;
+  --sol-soft: #c7c7c2;
+  --sol-muted: #a1a19b;
+  --sol-accent: #2dd4bf;
+  --sol-accent-ink: #5eead4;
+  --sol-button: #ecebe6;
+  --sol-on-button: #141414;
+  --sol-line: rgba(255, 255, 255, 0.09);
+  --sol-line2: rgba(255, 255, 255, 0.18);
+  --sol-shadow: 0 1px 2px rgba(0, 0, 0, 0.45), 0 16px 40px -14px rgba(0, 0, 0, 0.72);
+  color-scheme: dark;
+}
+
+.sol-root {
+  position: relative;
+  min-height: 100svh;
+  background: var(--sol-paper);
+  color: var(--sol-ink);
+  font-family: var(--sol-font);
+  font-size: 16px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+.sol-root ::selection {
+  background: var(--sol-accent);
+  color: #ffffff;
+}
+
+.sol-root :where(*, *::before, *::after) {
+  box-sizing: border-box;
+}
+
+.sol-root :where(h1, h2, h3, p, ul, ol, li) {
+  margin: 0;
+  padding: 0;
+}
+
+.sol-root :where(ul, ol) {
+  list-style: none;
+}
+
+.sol-root :where(button, input) {
+  font: inherit;
+  color: inherit;
+}
+
+.sol-root :where(button) {
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.sol-root :where(a) {
+  color: inherit;
+  text-decoration: none;
+}
+
+.sol-root :where(:focus-visible) {
+  outline: 2px solid var(--sol-accent);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+.sol-skip {
+  position: fixed;
+  left: 16px;
+  top: -60px;
+  z-index: 60;
+  padding: 10px 16px;
+  border-radius: 10px;
+  background: var(--sol-button);
+  color: var(--sol-on-button);
+  font-size: 14px;
+  font-weight: 600;
+  transition: top 0.2s;
+}
+
+.sol-skip:focus {
+  top: 14px;
+}
+
+.sol-wrap {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 28px;
+}
+
+/* Header */
+.sol-nav {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  height: var(--sol-nav);
+  background: color-mix(in srgb, var(--sol-paper) 88%, transparent);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--sol-line);
+}
+
+.sol-nav .sol-wrap {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.sol-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 600;
+  font-size: 16px;
+  letter-spacing: -0.015em;
+}
+
+.sol-links {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.sol-links a {
+  font-size: 14.5px;
+  font-weight: 500;
+  color: var(--sol-soft);
+  transition: color 0.2s;
+}
+
+.sol-links a:hover {
+  color: var(--sol-ink);
+}
+
+.sol-navr {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.sol-icon-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  border: 1px solid var(--sol-line2);
+  display: grid;
+  place-items: center;
+  color: var(--sol-ink);
+  transition: background-color 0.2s;
+}
+
+.sol-icon-btn:hover {
+  background: var(--sol-panel);
+}
+
+/* Main Split Workspace */
+.auth-main {
+  padding: clamp(36px, 6vw, 76px) 0 80px;
+}
+
+.auth-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.02fr);
+  gap: clamp(28px, 5vw, 60px);
+  align-items: center;
+}
+
+.auth-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--sol-soft);
+  margin-bottom: 18px;
+  transition: color 0.2s, transform 0.2s;
+}
+
+.auth-back:hover {
+  color: var(--sol-accent-ink);
+  transform: translateX(-2px);
+}
+
+.auth-h1 {
+  font-size: clamp(32px, 4.1vw, 48px);
+  line-height: 1.06;
+  letter-spacing: -0.03em;
+  font-weight: 600;
+}
+
+.auth-sub {
+  margin-top: 14px;
+  font-size: 16px;
+  color: var(--sol-soft);
+  max-width: 44ch;
+}
+
+/* 2-Step Verification Track */
+.auth-track {
+  margin-top: 30px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.auth-step-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--sol-panel);
+  border: 1px solid var(--sol-line);
+  transition: border-color 0.2s, background-color 0.2s;
+}
+
+.auth-step-item[data-state="active"] {
+  background: var(--sol-card);
+  border-color: var(--sol-accent);
+}
+
+.auth-step-item[data-state="done"] {
+  border-color: var(--sol-accent-ink);
+}
+
+.auth-step-num {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  font-family: var(--sol-mono);
+  font-size: 13.5px;
+  font-weight: 700;
+  background: var(--sol-paper);
+  border: 1px solid var(--sol-line2);
+  color: var(--sol-soft);
+  flex: none;
+}
+
+.auth-step-item[data-state="active"] .auth-step-num {
+  background: var(--sol-button);
+  color: var(--sol-on-button);
+  border-color: var(--sol-button);
+}
+
+.auth-step-item[data-state="done"] .auth-step-num {
+  background: var(--sol-accent);
+  color: #ffffff;
+  border-color: var(--sol-accent);
+}
+
+.auth-step-text strong {
+  display: block;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.auth-step-text span {
+  display: block;
+  font-size: 13.5px;
+  color: var(--sol-muted);
+}
+
+/* Auth Card */
+.auth-card {
+  background: var(--sol-card);
+  border: 1px solid var(--sol-line2);
+  border-radius: 20px;
+  padding: clamp(22px, 3.2vw, 34px);
+  box-shadow: var(--sol-shadow);
+}
+
+.auth-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  padding: 4px;
+  border-radius: 12px;
+  background: var(--sol-panel);
+  border: 1px solid var(--sol-line);
+  margin-bottom: 20px;
+}
+
+.auth-tab {
+  height: 40px;
+  border-radius: 9px;
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--sol-soft);
+  transition: background-color 0.2s, color 0.2s, box-shadow 0.2s;
+}
+
+.auth-tab.active {
+  background: var(--sol-card);
+  color: var(--sol-ink);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+}
+
+.alert-error {
+  margin-bottom: 16px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: rgba(185, 28, 28, 0.1);
+  border: 1px solid rgba(220, 38, 38, 0.35);
+  color: #b91c1c;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.sol-root[data-theme="dark"] .alert-error {
+  background: rgba(239, 68, 68, 0.14);
+  color: #fca5a5;
+}
+
+.travel-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.field-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.field-group label {
+  font-size: 14px;
+  font-weight: 550;
+  color: var(--sol-ink);
+}
+
+.pw-wrap {
+  position: relative;
+}
+
+.travel-form input {
+  width: 100%;
+  height: 46px;
+  padding: 0 14px;
+  border-radius: 10px;
+  background: var(--sol-paper);
+  border: 1px solid var(--sol-line2);
+  color: var(--sol-ink);
+  font-size: 15px;
+  transition: border-color 0.2s, background-color 0.2s;
+}
+
+.pw-wrap input {
+  padding-right: 46px;
+}
+
+.travel-form input:focus {
+  outline: none;
+  border-color: var(--sol-accent);
+  background: var(--sol-card);
+}
+
+.travel-form input::placeholder {
+  color: var(--sol-muted);
+}
+
+.pw-toggle {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  color: var(--sol-muted);
+  transition: color 0.2s, background-color 0.2s;
+}
+
+.pw-toggle:hover {
+  color: var(--sol-ink);
+  background: var(--sol-panel);
+}
+
+.sol-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  height: 48px;
+  padding: 0 18px;
+  border-radius: 12px;
+  font-size: 15.5px;
+  font-weight: 600;
+  background: var(--sol-button);
+  color: var(--sol-on-button);
+  transition: transform 0.15s ease, opacity 0.2s ease;
+}
+
+.sol-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.sol-btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.sol-btn:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.sol-btn-ghost {
+  background: transparent;
+  color: var(--sol-ink);
+  border: 1px solid var(--sol-line2);
+  height: 44px;
+  font-size: 14.5px;
+}
+
+.sol-btn-ghost:hover:not(:disabled) {
+  background: var(--sol-panel);
+}
+
+/* Step 2: 6-Digit OTP Input Panel */
+.otp-panel[hidden] {
+  display: none;
+}
+
+.otp-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.otp-head h2 {
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+
+.otp-timer {
+  font-family: var(--sol-mono);
+  font-size: 13.5px;
+  color: var(--sol-accent-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.otp-desc {
+  font-size: 14.5px;
+  color: var(--sol-soft);
+  margin-bottom: 16px;
+}
+
+.otp-dev-banner {
+  margin-bottom: 16px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--sol-panel);
+  border: 1px solid var(--sol-line2);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.otp-dev-banner span {
+  font-size: 13.5px;
+  color: var(--sol-soft);
+}
+
+.otp-dev-banner strong {
+  font-family: var(--sol-mono);
+  font-size: 15px;
+  color: var(--sol-accent-ink);
+  letter-spacing: 0.12em;
+}
+
+.otp-fill-btn {
+  height: 34px;
+  padding: 0 12px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  background: var(--sol-card);
+  border: 1px solid var(--sol-line2);
+  color: var(--sol-ink);
+  white-space: nowrap;
+  transition: border-color 0.2s, transform 0.15s;
+}
+
+.otp-fill-btn:hover {
+  border-color: var(--sol-accent);
+  transform: translateY(-1px);
+}
+
+.otp-boxes {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+  margin: 14px 0 20px;
+}
+
+.otp-digit {
+  width: 100%;
+  height: 54px;
+  text-align: center;
+  font-family: var(--sol-mono);
+  font-size: 22px;
+  font-weight: 700;
+  border-radius: 12px;
+  background: var(--sol-paper);
+  border: 1px solid var(--sol-line2);
+  color: var(--sol-ink);
+  transition: border-color 0.2s, background-color 0.2s;
+}
+
+.otp-digit:focus {
+  outline: none;
+  border-color: var(--sol-accent);
+  background: var(--sol-card);
+}
+
+.otp-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.otp-secondary-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+@media (max-width: 880px) {
+  .auth-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .sol-wrap {
+    padding: 0 18px;
+  }
+
+  .sol-links {
+    display: none;
+  }
+
+  .otp-digit {
+    height: 48px;
+    font-size: 19px;
+  }
+
+  .otp-secondary-row {
+    grid-template-columns: 1fr;
+  }
+}

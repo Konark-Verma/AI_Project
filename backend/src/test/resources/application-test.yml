@@ -1,0 +1,23 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:travel_planner_test;MODE=MySQL;DB_CLOSE_DELAY=-1
+    username: sa
+    password:
+    driver-class-name: org.h2.Driver
+
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: create-drop
+    show-sql: false
+
+ai:
+  service:
+    base-url: http://127.0.0.1:5001
+
+security:
+  jwt:
+    secret: dHJhdmVsLXBsYW5uZXItdGVzdC1zZWNyZXQta2V5LW11c3QtYmUtMzItYnl0ZXM=
+    expiration-ms: 3600000
+  otp:
+    expose-dev-code: true

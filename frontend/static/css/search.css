@@ -1,0 +1,681 @@
+/* ==========================================================================
+   TravelPlanner AI — Search / Plan Journey Stylesheet
+   Matches index.html Lagoon + stone/charcoal theme tokens & typography.
+   ========================================================================== */
+
+:root {
+  --sol-paper: #efefed;
+  --sol-panel: #e6e6e2;
+  --sol-card: #f8f8f6;
+  --sol-ink: #141414;
+  --sol-soft: #43433f;
+  --sol-muted: #575752;
+  --sol-accent: #1aa59a;
+  --sol-accent-ink: #0f6b63;
+  --sol-button: #123b3a;
+  --sol-on-button: #ffffff;
+  --sol-line: rgba(20, 20, 20, 0.11);
+  --sol-line2: rgba(20, 20, 20, 0.2);
+  --sol-shadow: 0 1px 2px rgba(20, 20, 20, 0.06), 0 14px 34px -14px rgba(20, 20, 20, 0.18);
+  --sol-nav: 66px;
+  --sol-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+  --sol-font: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+.sol-root[data-theme="dark"] {
+  --sol-paper: #111111;
+  --sol-panel: #171717;
+  --sol-card: #1d1d1c;
+  --sol-ink: #f1f1ee;
+  --sol-soft: #c7c7c2;
+  --sol-muted: #a1a19b;
+  --sol-accent: #2dd4bf;
+  --sol-accent-ink: #5eead4;
+  --sol-button: #ecebe6;
+  --sol-on-button: #141414;
+  --sol-line: rgba(255, 255, 255, 0.09);
+  --sol-line2: rgba(255, 255, 255, 0.18);
+  --sol-shadow: 0 1px 2px rgba(0, 0, 0, 0.45), 0 16px 40px -14px rgba(0, 0, 0, 0.72);
+  color-scheme: dark;
+}
+
+.sol-root {
+  position: relative;
+  min-height: 100svh;
+  background: var(--sol-paper);
+  color: var(--sol-ink);
+  font-family: var(--sol-font);
+  font-size: 16px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transition: background-color 0.28s ease, color 0.28s ease;
+}
+
+.sol-root ::selection {
+  background: var(--sol-accent);
+  color: #ffffff;
+}
+
+.sol-root :where(*, *::before, *::after) {
+  box-sizing: border-box;
+}
+
+.sol-root :where(h1, h2, h3, p, ul, li) {
+  margin: 0;
+  padding: 0;
+}
+
+.sol-root :where(ul) {
+  list-style: none;
+}
+
+.sol-root :where(button, input, select) {
+  font: inherit;
+  color: inherit;
+}
+
+.sol-root :where(button) {
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.sol-root :where(a) {
+  color: inherit;
+  text-decoration: none;
+}
+
+.sol-root :where(:focus-visible) {
+  outline: 2px solid var(--sol-accent);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+.sol-skip {
+  position: fixed;
+  left: 16px;
+  top: -60px;
+  z-index: 60;
+  padding: 10px 16px;
+  border-radius: 10px;
+  background: var(--sol-button);
+  color: var(--sol-on-button);
+  font-size: 14px;
+  font-weight: 600;
+  transition: top 0.2s;
+}
+
+.sol-skip:focus {
+  top: 14px;
+}
+
+.sol-wrap {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0 28px;
+}
+
+/* Top Nav matching landing page */
+.sol-nav {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  height: var(--sol-nav);
+  background: color-mix(in srgb, var(--sol-paper) 88%, transparent);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--sol-line);
+}
+
+.sol-nav .sol-wrap {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.sol-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 600;
+  font-size: 16px;
+  letter-spacing: -0.015em;
+}
+
+.sol-links {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.sol-links a {
+  font-size: 14.5px;
+  font-weight: 500;
+  color: var(--sol-soft);
+  transition: color 0.2s;
+}
+
+.sol-links a:hover,
+.sol-links a[aria-current="page"] {
+  color: var(--sol-ink);
+}
+
+.sol-navr {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.sol-icon-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  border: 1px solid var(--sol-line2);
+  display: grid;
+  place-items: center;
+  color: var(--sol-ink);
+  transition: background-color 0.2s, border-color 0.2s;
+}
+
+.sol-icon-btn:hover {
+  background: var(--sol-panel);
+}
+
+.sol-user-chip {
+  font-size: 13.5px;
+  color: var(--sol-soft);
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--sol-panel);
+  border: 1px solid var(--sol-line);
+}
+
+.sol-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 18px;
+  border-radius: 11px;
+  font-size: 14.5px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  background: var(--sol-button);
+  color: var(--sol-on-button);
+  transition: transform 0.16s ease, opacity 0.2s ease, background-color 0.2s ease;
+}
+
+.sol-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.sol-btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.sol-btn:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.sol-btn-ghost {
+  background: transparent;
+  color: var(--sol-ink);
+  border: 1px solid var(--sol-line2);
+}
+
+.sol-btn-ghost:hover:not(:disabled) {
+  background: var(--sol-panel);
+}
+
+.sol-pill {
+  height: 38px;
+  padding: 0 15px;
+  border-radius: 999px;
+  font-size: 13.5px;
+}
+
+/* Main Split Workspace */
+.plan-main {
+  padding: clamp(36px, 6vw, 72px) 0 84px;
+}
+
+.plan-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
+  gap: clamp(28px, 5vw, 56px);
+  align-items: start;
+}
+
+.plan-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--sol-soft);
+  margin-bottom: 18px;
+  transition: color 0.2s, transform 0.2s;
+}
+
+.plan-back:hover {
+  color: var(--sol-accent-ink);
+  transform: translateX(-2px);
+}
+
+.plan-h1 {
+  font-size: clamp(34px, 4.3vw, 52px);
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  font-weight: 600;
+}
+
+.plan-sub {
+  margin-top: 14px;
+  font-size: 16px;
+  color: var(--sol-soft);
+  max-width: 46ch;
+}
+
+/* Travel Scope Switcher */
+.plan-scope-box {
+  margin-top: 26px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.plan-label-sm {
+  font-family: var(--sol-mono);
+  font-size: 13px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--sol-muted);
+}
+
+.plan-seg {
+  display: inline-flex;
+  padding: 4px;
+  border-radius: 12px;
+  background: var(--sol-panel);
+  border: 1px solid var(--sol-line);
+  width: fit-content;
+  gap: 4px;
+}
+
+.plan-seg button {
+  height: 38px;
+  padding: 0 16px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--sol-soft);
+  transition: background-color 0.2s, color 0.2s, box-shadow 0.2s;
+}
+
+.plan-seg button[aria-checked="true"] {
+  background: var(--sol-card);
+  color: var(--sol-ink);
+  font-weight: 600;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+}
+
+/* Quick Preset Corridors */
+.plan-presets {
+  margin-top: 24px;
+}
+
+.plan-preset-list {
+  margin-top: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.plan-preset-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 13px;
+  border-radius: 999px;
+  font-size: 13.5px;
+  font-weight: 500;
+  background: var(--sol-card);
+  color: var(--sol-ink);
+  border: 1px solid var(--sol-line2);
+  transition: border-color 0.2s, transform 0.15s, background-color 0.2s;
+}
+
+.plan-preset-btn:hover {
+  border-color: var(--sol-accent);
+  transform: translateY(-1px);
+}
+
+/* Live Budget Snapshot Card */
+.plan-snapshot {
+  margin-top: 28px;
+  padding: 20px;
+  border-radius: 16px;
+  background: var(--sol-panel);
+  border: 1px solid var(--sol-line);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.plan-stat small {
+  display: block;
+  font-size: 13px;
+  color: var(--sol-muted);
+}
+
+.plan-stat strong {
+  display: block;
+  margin-top: 4px;
+  font-size: 18px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--sol-ink);
+}
+
+/* Planner Form Card */
+.plan-card {
+  background: var(--sol-card);
+  border: 1px solid var(--sol-line2);
+  border-radius: 20px;
+  padding: clamp(22px, 3vw, 34px);
+  box-shadow: var(--sol-shadow);
+}
+
+.plan-card-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 20px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--sol-line);
+}
+
+.plan-card-head h2 {
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+
+.plan-card-head span {
+  font-family: var(--sol-mono);
+  font-size: 13px;
+  color: var(--sol-accent-ink);
+}
+
+.alert-error {
+  margin-bottom: 16px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: rgba(185, 28, 28, 0.12);
+  border: 1px solid rgba(220, 38, 38, 0.35);
+  color: #dc2626;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.sol-root[data-theme="dark"] .alert-error {
+  background: rgba(239, 68, 68, 0.14);
+  color: #fca5a5;
+}
+
+.alert-error.is-rich {
+  padding: 14px 16px;
+  color: var(--sol-ink);
+  font-weight: 400;
+}
+
+.not-possible-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.not-possible-card h3 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: #b91c1c;
+}
+
+.sol-root[data-theme="dark"] .not-possible-card h3 {
+  color: #fca5a5;
+}
+
+.np-reasons {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13.5px;
+  color: var(--sol-soft);
+}
+
+.np-breakdown {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--sol-panel);
+  border: 1px solid var(--sol-line);
+  font-size: 13px;
+}
+
+.np-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--sol-soft);
+}
+
+.np-row.is-total {
+  margin-top: 4px;
+  padding-top: 6px;
+  border-top: 1px solid var(--sol-line2);
+  color: var(--sol-ink);
+  font-weight: 700;
+}
+
+.np-note {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--sol-muted);
+}
+
+.np-fix-btn {
+  align-self: flex-start;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(217, 119, 6, 0.5);
+  background: rgba(245, 158, 11, 0.14);
+  color: #92400e;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.sol-root[data-theme="dark"] .np-fix-btn {
+  color: #fcd34d;
+  border-color: rgba(251, 191, 36, 0.4);
+}
+
+.travel-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.form-row-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.field-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.field-group label {
+  font-size: 14px;
+  font-weight: 550;
+  color: var(--sol-ink);
+}
+
+.travel-form input,
+.travel-form select {
+  width: 100%;
+  height: 46px;
+  padding: 0 14px;
+  border-radius: 10px;
+  background: var(--sol-paper);
+  border: 1px solid var(--sol-line2);
+  color: var(--sol-ink);
+  font-size: 15px;
+  transition: border-color 0.2s, background-color 0.2s;
+}
+
+.travel-form input:focus,
+.travel-form select:focus {
+  outline: none;
+  border-color: var(--sol-accent);
+  background: var(--sol-card);
+}
+
+.travel-form input::placeholder {
+  color: var(--sol-muted);
+}
+
+.plan-submit {
+  width: 100%;
+  height: 48px;
+  margin-top: 6px;
+  border-radius: 12px;
+  font-size: 15.5px;
+}
+
+.plan-footnote {
+  margin-top: 14px;
+  font-size: 13.5px;
+  color: var(--sol-muted);
+  text-align: center;
+}
+
+/* Live Corridor Radar & Recent Trips (Left Column) */
+.plan-corridor {
+  margin-top: 26px;
+  border-radius: 18px;
+  background: var(--sol-card);
+  border: 1px solid var(--sol-line2);
+  box-shadow: var(--sol-shadow);
+  overflow: hidden;
+}
+
+.corridor-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 13px 16px;
+  border-bottom: 1px solid var(--sol-line);
+}
+
+.corridor-codes {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--sol-mono);
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--sol-accent-ink);
+}
+
+.corridor-swap {
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 1px solid var(--sol-line2);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--sol-soft);
+  transition: background-color 0.16s, color 0.16s;
+}
+
+.corridor-swap:hover {
+  background: var(--sol-panel);
+  color: var(--sol-ink);
+}
+
+.corridor-stage {
+  position: relative;
+  height: 158px;
+  background: var(--sol-paper);
+  border-bottom: 1px solid var(--sol-line);
+}
+
+#corridor-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.corridor-metrics {
+  display: grid;
+  grid-template-columns: 1fr 1.35fr;
+  gap: 12px;
+  padding: 13px 16px;
+}
+
+.corridor-metric small {
+  display: block;
+  font-size: 13px;
+  color: var(--sol-muted);
+}
+
+.corridor-metric strong {
+  display: block;
+  margin-top: 2px;
+  font-size: 14.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--sol-ink);
+}
+
+@media (max-width: 900px) {
+  .plan-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .sol-wrap {
+    padding: 0 18px;
+  }
+
+  .sol-links,
+  .sol-user-chip {
+    display: none;
+  }
+
+  .form-row-2 {
+    grid-template-columns: 1fr;
+  }
+
+  .plan-snapshot {
+    grid-template-columns: 1fr;
+  }
+}

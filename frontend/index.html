@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Meridian — Intelligent Route, Transport &amp; Budget Planner</title>
+  <meta name="description" content="Plan city and international trips with Random Forest transport scoring, dynamic attractions, budget breakdown, and interactive TravelBot assistance.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/landing.css">
+</head>
+<body style="margin:0;">
+  <div id="sol-root" class="sol-root">
+    <a class="sol-skip" href="#main-content">Skip to content</a>
+
+    <!-- Sticky Frosted Nav -->
+    <header id="sol-nav" class="sol-nav">
+      <div class="sol-wrap">
+        <a href="/" class="sol-brand" aria-label="Meridian Home">
+          <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="7" cy="7" r="2.2" fill="currentColor"/>
+            <circle cx="13" cy="6" r="1.7" fill="#1aa59a"/>
+            <circle cx="18" cy="9" r="2.1" fill="currentColor"/>
+            <circle cx="6" cy="14" r="1.8" fill="#1aa59a"/>
+            <circle cx="12" cy="12" r="2.4" fill="currentColor"/>
+            <circle cx="17" cy="16" r="1.9" fill="#1aa59a"/>
+            <circle cx="10" cy="18.5" r="1.8" fill="currentColor"/>
+          </svg>
+          <span>Meridian</span>
+        </a>
+
+        <nav class="sol-links" aria-label="Primary navigation">
+          <a href="#how-it-works">Workflow</a>
+          <a href="#featured">Routes</a>
+          <a href="/chat.html">TravelBot</a>
+        </nav>
+
+        <div class="sol-navr">
+          <button type="button" id="theme-toggle" class="sol-icon-btn" aria-label="Switch to dark theme" title="Switch to dark theme">
+            <svg class="icon-moon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+            </svg>
+            <svg class="icon-sun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:none;">
+              <circle cx="12" cy="12" r="4"/>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+            </svg>
+          </button>
+
+          <div id="nav-auth-slot" style="display:flex;align-items:center;gap:8px;">
+            <a href="/login.html" class="sol-btn sol-btn-ghost sol-pill">Sign In</a>
+            <a href="/search.html" class="sol-btn sol-pill">Plan Trip</a>
+          </div>
+
+          <button type="button" id="nav-burger" class="sol-icon-btn sol-burger" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-sheet">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <line x1="4" y1="7" x2="20" y2="7"/>
+              <line x1="4" y1="12" x2="20" y2="12"/>
+              <line x1="4" y1="17" x2="20" y2="17"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Mobile Navigation Sheet -->
+    <div id="mobile-sheet" class="sol-sheet" role="dialog" aria-modal="true" aria-label="Mobile Navigation" hidden>
+      <div class="sol-sheet-top">
+        <span class="sol-brand">Meridian</span>
+        <button type="button" id="sheet-close" class="sol-icon-btn" aria-label="Close menu">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <line x1="6" y1="6" x2="18" y2="18"/>
+            <line x1="18" y1="6" x2="6" y2="18"/>
+          </svg>
+        </button>
+      </div>
+      <ul>
+        <li><a href="#how-it-works">How It Works</a></li>
+        <li><a href="#featured">Featured Routes</a></li>
+        <li><a href="/search.html">Trip Planner</a></li>
+        <li><a href="/chat.html">TravelBot Assistant</a></li>
+      </ul>
+      <div id="sheet-auth-slot" class="sol-sheet-actions">
+        <a href="/login.html" class="sol-btn sol-btn-ghost">Sign In / Register</a>
+        <a href="/search.html" class="sol-btn">Plan a Trip</a>
+      </div>
+    </div>
+
+    <main id="main-content">
+      <!-- Hero -->
+      <section class="sol-hero">
+        <div class="sol-wrap">
+          <div class="sol-hero-grid">
+            <div>
+              <h1 class="sol-h1">
+                <span>Routes, budgets, and sights</span>
+                <span>composed in one pass</span>
+              </h1>
+              <p class="sol-hero-text">
+                An interactive travel planning engine pairing a Random Forest transport classifier, geodesic routing, live attraction discovery, and day-by-day budget allocation across city and international journeys.
+              </p>
+              <div class="sol-hero-cta">
+                <a href="/search.html" class="sol-btn">
+                  Plan a Trip
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M5 12h14M13 5l7 7-7 7"/>
+                  </svg>
+                </a>
+                <a href="/chat.html" class="sol-btn sol-btn-ghost">
+                  Ask TravelBot
+                </a>
+              </div>
+            </div>
+
+            <div id="hero-orb" class="sol-orb" tabindex="0" role="img" aria-label="Interactive rotating dotted world map globe. Drag to spin continents, click to pulse routes, or use arrow keys.">
+              <canvas id="hero-orb-canvas"></canvas>
+              <span class="sol-orb-hint"><i></i> Drag to spin world map</span>
+            </div>
+          </div>
+
+          <div class="sol-stack-strip" aria-label="Core architecture capabilities">
+            <ul>
+              <li>Spring Boot 3 + JWT Auth</li>
+              <li>FastAPI + Random Forest ML</li>
+              <li>Geodesic Distance Routing</li>
+              <li>Gemini + Wikipedia Attractions</li>
+              <li>MySQL 9.5 Saved Itineraries</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- Authenticated User Saved Trips (Hidden unless signed in) -->
+      <section id="saved-trips-section" class="sol-saved" hidden>
+        <div class="sol-wrap">
+          <div class="sol-saved-head">
+            <div>
+              <h2 class="sol-h2">Your Saved Trips</h2>
+              <p id="saved-trips-status" class="sol-muted" style="margin-top:6px;">Loading your saved itineraries...</p>
+            </div>
+            <a href="/search.html" class="sol-btn">New Itinerary</a>
+          </div>
+          <div id="saved-trips-grid" class="sol-saved-grid"></div>
+        </div>
+      </section>
+
+      <!-- How It Works (3 Looping Vignettes) -->
+      <section id="how-it-works" class="sol-sec sol-steps">
+        <div class="sol-wrap">
+          <h2 class="sol-h2">Three steps from route idea to mapped itinerary.</h2>
+
+          <div id="steps-grid" class="sol-steps-grid">
+            <article class="sol-step">
+              <div class="sol-vig" tabindex="0" role="button" aria-label="Replay step 1 animation">
+                <span class="sol-guide"></span>
+                <span class="sol-guide-h"></span>
+                <span class="sol-vig-replay">Click to replay</span>
+                <div class="sol-card-mini sol-q">
+                  <div class="sol-mono">ROUTE QUERY</div>
+                  <div class="sol-field">
+                    <span class="sol-type">Chennai &rarr; New Delhi · 4d</span>
+                    <span class="sol-caret"></span>
+                  </div>
+                </div>
+                <div class="sol-join">
+                  <i></i>
+                  <span>Generate Plan</span>
+                </div>
+                <svg class="sol-cursor sol-c1" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M4 2l7 19 3-7 7-3L4 2z"/>
+                </svg>
+              </div>
+              <h3>Enter cities &amp; budget</h3>
+              <p>Provide origin, destination, travelers, days, and total INR budget — or override the transport preference manually.</p>
+            </article>
+
+            <article class="sol-step">
+              <div class="sol-vig" tabindex="0" role="button" aria-label="Replay step 2 animation">
+                <span class="sol-guide"></span>
+                <span class="sol-guide-h"></span>
+                <span class="sol-vig-replay">Click to replay</span>
+                <span class="sol-meta">2 travelers · ₹35,000</span>
+                <span class="sol-meta-r"><i></i> ML Ready</span>
+                <div class="sol-stack">
+                  <div class="sol-card-mini"></div>
+                  <div class="sol-card-mini"></div>
+                  <div class="sol-card-mini sol-app">
+                    <b>Transport Classifier</b>
+                    <small>1,755 km · Train vs Flight scored</small>
+                  </div>
+                </div>
+                <div class="sol-stamp">Flight Selected</div>
+                <svg class="sol-cursor sol-c2" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M4 2l7 19 3-7 7-3L4 2z"/>
+                </svg>
+              </div>
+              <h3>Score transport &amp; sights</h3>
+              <p>FastAPI computes geodesic coordinates, selects the optimal mode, fetches destination attractions, and draws the Leaflet route.</p>
+            </article>
+
+            <article class="sol-step">
+              <div class="sol-vig" tabindex="0" role="button" aria-label="Replay step 3 animation">
+                <span class="sol-guide"></span>
+                <span class="sol-guide-h"></span>
+                <span class="sol-vig-replay">Click to replay</span>
+                <div class="sol-card-mini sol-prof">
+                  <b>Compare &amp; Switch Mode</b>
+                  <small>Re-evaluate itinerary for Train or Flight</small>
+                </div>
+                <div class="sol-bar"><i></i></div>
+                <div class="sol-back">Switch to Train</div>
+                <div class="sol-toast">Saved to MySQL · Trip #14</div>
+                <svg class="sol-cursor sol-c3" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M4 2l7 19 3-7 7-3L4 2z"/>
+                </svg>
+              </div>
+              <h3>Compare, save &amp; refine</h3>
+              <p>Switch transport modes live on the result screen, persist itineraries to MySQL, and ask TravelBot follow-up questions.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- Featured Journeys Carousel -->
+      <section id="featured" class="sol-sec sol-stories">
+        <div class="sol-wrap">
+          <div class="sol-stories-head">
+            <div>
+              <h2 class="sol-h2">Featured routes ready to launch.</h2>
+              <p class="sol-muted" style="margin-top:8px;">Click any corridor to pre-fill the planner with realistic distance and budget defaults.</p>
+            </div>
+            <div class="sol-arrows">
+              <button type="button" id="stories-prev" aria-label="Previous route">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M15 18l-6-6 6-6"/>
+                </svg>
+              </button>
+              <button type="button" id="stories-next" aria-label="Next route">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M9 18l6-6-6-6"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div id="stories-track" class="sol-track">
+            <article class="sol-story">
+              <div class="sol-story-h">
+                <h3>Chennai &rarr; New Delhi</h3>
+                <span class="sol-mono">1,755 km</span>
+              </div>
+              <p class="sol-story-reach">4 days · 2 travelers · Heritage &amp; Monuments</p>
+              <div class="sol-route-art">
+                <svg viewBox="0 0 280 120" aria-hidden="true">
+                  <path d="M24 94 Q140 14 256 34" fill="none" stroke="var(--sol-accent-ink)" stroke-width="2.2" stroke-dasharray="5 5"/>
+                  <circle cx="24" cy="94" r="5" fill="var(--sol-accent)"/>
+                  <circle cx="256" cy="34" r="6" fill="var(--sol-button)"/>
+                  <text x="24" y="114" font-size="12" font-family="var(--sol-mono)" fill="var(--sol-muted)">MAA</text>
+                  <text x="232" y="22" font-size="12" font-family="var(--sol-mono)" fill="var(--sol-muted)">DEL</text>
+                </svg>
+              </div>
+              <ul class="sol-points">
+                <li>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+                  <span>Red Fort, Humayun's Tomb &amp; Qutub Minar dynamically fetched</span>
+                </li>
+                <li>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+                  <span>Instant Flight vs Train fare comparison on result view</span>
+                </li>
+              </ul>
+              <div class="sol-raise">
+                <span>Est. Budget <b>₹32,000</b></span>
+                <a class="sol-link" href="/search.html?type=city&source=Chennai&destination=Delhi&travelers=2&budget=32000&days=4&transport=Flight">Load Route</a>
+              </div>
+            </article>
+
+            <article class="sol-story">
+              <div class="sol-story-h">
+                <h3>Raipur &rarr; Mumbai</h3>
+                <span class="sol-mono">940 km</span>
+              </div>
+              <p class="sol-story-reach">3 days · 2 travelers · Rail Corridor</p>
+              <div class="sol-route-art">
+                <svg viewBox="0 0 280 120" aria-hidden="true">
+                  <path d="M250 40 Q150 92 26 78" fill="none" stroke="var(--sol-accent-ink)" stroke-width="2.2" stroke-dasharray="5 5"/>
+                  <circle cx="250" cy="40" r="5" fill="var(--sol-accent)"/>
+                  <circle cx="26" cy="78" r="6" fill="var(--sol-button)"/>
+                  <text x="228" y="26" font-size="12" font-family="var(--sol-mono)" fill="var(--sol-muted)">RPR</text>
+                  <text x="18" y="106" font-size="12" font-family="var(--sol-mono)" fill="var(--sol-muted)">BOM</text>
+                </svg>
+              </div>
+              <ul class="sol-points">
+                <li>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+                  <span>ML highlights overnight Train as optimal cost/value pick</span>
+                </li>
+                <li>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+                  <span>Marine Drive, Gateway of India &amp; Elephanta Caves</span>
+                </li>
+              </ul>
+              <div class="sol-raise">
+                <span>Est. Budget <b>₹20,000</b></span>
+                <a class="sol-link" href="/search.html?type=city&source=Raipur&destination=Mumbai&travelers=2&budget=20000&days=3&transport=Train">Load Route</a>
+              </div>
+            </article>
+
+            <article class="sol-story">
+              <div class="sol-story-h">
+                <h3>Bengaluru &rarr; Mysuru</h3>
+                <span class="sol-mono">145 km</span>
+              </div>
+              <p class="sol-story-reach">2 days · 3 travelers · Weekend Drive</p>
+              <div class="sol-route-art">
+                <svg viewBox="0 0 280 120" aria-hidden="true">
+                  <path d="M220 34 C165 44 125 84 56 88" fill="none" stroke="var(--sol-accent-ink)" stroke-width="2.2" stroke-dasharray="5 5"/>
+                  <circle cx="220" cy="34" r="5" fill="var(--sol-accent)"/>
+                  <circle cx="56" cy="88" r="6" fill="var(--sol-button)"/>
+                  <text x="208" y="22" font-size="12" font-family="var(--sol-mono)" fill="var(--sol-muted)">BLR</text>
+                  <text x="44" y="110" font-size="12" font-family="var(--sol-mono)" fill="var(--sol-muted)">MYQ</text>
+                </svg>
+              </div>
+              <ul class="sol-points">
+                <li>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+                  <span>Short-haul Cab &amp; Bus comparison for flexible stops</span>
+                </li>
+                <li>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+                  <span>Mysore Palace, Chamundi Hills &amp; Brindavan Gardens</span>
+                </li>
+              </ul>
+              <div class="sol-raise">
+                <span>Est. Budget <b>₹14,000</b></span>
+                <a class="sol-link" href="/search.html?type=city&source=Bengaluru&destination=Mysuru&travelers=3&budget=14000&days=2&transport=Cab">Load Route</a>
+              </div>
+            </article>
+
+            <article class="sol-story">
+              <div class="sol-story-h">
+                <h3>Mumbai &rarr; Tokyo</h3>
+                <span class="sol-mono">6,730 km</span>
+              </div>
+              <p class="sol-story-reach">7 days · 2 travelers · International</p>
+              <div class="sol-route-art">
+                <svg viewBox="0 0 280 120" aria-hidden="true">
+                  <path d="M22 92 Q142 8 258 46" fill="none" stroke="var(--sol-accent-ink)" stroke-width="2.2" stroke-dasharray="5 5"/>
+                  <circle cx="22" cy="92" r="5" fill="var(--sol-accent)"/>
+                  <circle cx="258" cy="46" r="6" fill="var(--sol-button)"/>
+                  <text x="16" y="112" font-size="12" font-family="var(--sol-mono)" fill="var(--sol-muted)">BOM</text>
+                  <text x="232" y="30" font-size="12" font-family="var(--sol-mono)" fill="var(--sol-muted)">HND</text>
+                </svg>
+              </div>
+              <ul class="sol-points">
+                <li>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+                  <span>Global Wikipedia GeoSearch + Gemini attraction curation</span>
+                </li>
+                <li>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+                  <span>Airfare-weighted budget split across a full week</span>
+                </li>
+              </ul>
+              <div class="sol-raise">
+                <span>Est. Budget <b>₹1,50,000</b></span>
+                <a class="sol-link" href="/search.html?type=international&source=Mumbai&destination=Tokyo&travelers=2&budget=150000&days=7&transport=Flight">Load Route</a>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- Dotted Pointer-Reactive CTA -->
+      <section id="cta-band" class="sol-cta">
+        <div class="sol-wrap">
+          <h2>Ready to chart your next route?</h2>
+          <p class="sol-muted" style="margin-top:12px;max-width:480px;margin-left:auto;margin-right:auto;">
+            Generate a personalized itinerary backed by machine-learning transport scoring and persistent MySQL trip history.
+          </p>
+          <a href="/search.html" class="sol-btn">
+            Start Planning Now
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 12h14M13 5l7 7-7 7"/>
+            </svg>
+          </a>
+        </div>
+      </section>
+
+      <!-- FAQ -->
+      <section class="sol-sec sol-faq">
+        <div class="sol-wrap">
+          <div class="sol-faq-grid">
+            <div>
+              <h2 class="sol-h2">Frequently asked questions.</h2>
+              <p class="sol-muted" style="margin-top:10px;">Architecture details for travelers and reviewers.</p>
+            </div>
+
+            <div>
+              <div class="sol-qa" data-open="1">
+                <button type="button" aria-expanded="true">
+                  <span>How does the transport recommendation model work?</span>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path d="M12 5v14M5 12h14"/>
+                  </svg>
+                </button>
+                <div class="sol-ans">
+                  <div>
+                    <p>Python's FastAPI service runs a trained Random Forest classifier over geodesic trip distance, traveler count, trip days, and INR budget to recommend Flight, Train, Bus, or Cab—while allowing you to switch modes manually on the results page.</p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="sol-qa">
+                <button type="button" aria-expanded="false">
+                  <span>How are attractions discovered for any city worldwide?</span>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path d="M12 5v14M5 12h14"/>
+                  </svg>
+                </button>
+                <div class="sol-ans">
+                  <div>
+                    <p>Attraction lookup queries Gemini for structured sightseeing recommendations around the destination city and automatically falls back to Wikipedia GeoSearch + geocoded coordinates when offline or rate-limited.</p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="sol-qa">
+                <button type="button" aria-expanded="false">
+                  <span>How do Spring Boot and Python work together?</span>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path d="M12 5v14M5 12h14"/>
+                  </svg>
+                </button>
+                <div class="sol-ans">
+                  <div>
+                    <p>Spring Boot serves the web UI, manages JWT authentication, enforces security, and persists users, saved itineraries, and chat transcripts in MySQL 9.5—while calling FastAPI over HTTP exclusively for AI/ML planning and chat inference.</p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="sol-qa">
+                <button type="button" aria-expanded="false">
+                  <span>Can I re-open or delete previously planned trips?</span>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path d="M12 5v14M5 12h14"/>
+                  </svg>
+                </button>
+                <div class="sol-ans">
+                  <div>
+                    <p>Yes. Once signed in, your saved itineraries appear automatically on this landing page with one-click links to reopen the full Leaflet map, attractions, and budget breakdown or delete them from MySQL.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer with Stippled Horizon Canvas -->
+    <footer class="sol-foot">
+      <div class="sol-wrap">
+        <p class="sol-foot-tag">Meridian</p>
+      </div>
+      <div id="sol-horizon" class="sol-horizon" aria-hidden="true">
+        <canvas id="footer-horizon-canvas"></canvas>
+      </div>
+      <div class="sol-wrap">
+        <div class="sol-foot-row">
+          <div class="sol-foot-cols">
+            <div>
+              <h4>Planner</h4>
+              <ul>
+                <li><a href="/search.html">Trip Planner</a></li>
+                <li><a href="/chat.html">TravelBot</a></li>
+              </ul>
+            </div>
+            <div>
+              <h4>Account</h4>
+              <ul>
+                <li><a href="/login.html">Sign In / Register</a></li>
+                <li><a href="/search.html">New Itinerary</a></li>
+              </ul>
+            </div>
+            <div>
+              <h4>Platform</h4>
+              <ul>
+                <li><a href="/swagger-ui.html">Swagger API Docs</a></li>
+                <li><a href="/api/health">Health Check</a></li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="sol-foot-r">
+            <p class="sol-mono">SPRING BOOT 3 · FASTAPI ML · MYSQL 9.5</p>
+            <p style="margin-top:6px;">Hybrid Java &amp; Python AI Travel Architecture</p>
+          </div>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <script src="/static/js/api.js"></script>
+  <script src="/static/js/landing.js"></script>
+</body>
+</html>

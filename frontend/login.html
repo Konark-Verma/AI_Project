@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en" data-type="software" data-radius="soft" data-buttons="solid" data-motion="full">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="page-type" content="software">
+  <meta name="site-kind" content="software">
+  <title>Sign In — Meridian</title>
+  <meta name="description"
+    content="Sign in or register for Meridian with 2-step OTP verification to save itineraries and chat with TravelBot.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/login.css">
+</head>
+
+<body style="margin:0;">
+  <div id="sol-root" class="sol-root">
+    <a class="sol-skip" href="#auth-main">Skip to form</a>
+
+    <!-- Top Nav matching Landing & Search Pages -->
+    <header class="sol-nav">
+      <div class="sol-wrap">
+        <a href="/index.html" class="sol-brand" aria-label="Meridian Home">
+          <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="7" cy="7" r="2.2" fill="currentColor" />
+            <circle cx="13" cy="6" r="1.7" fill="#1aa59a" />
+            <circle cx="18" cy="9" r="2.1" fill="currentColor" />
+            <circle cx="6" cy="14" r="1.8" fill="#1aa59a" />
+            <circle cx="12" cy="12" r="2.4" fill="currentColor" />
+            <circle cx="17" cy="16" r="1.9" fill="#1aa59a" />
+            <circle cx="10" cy="18.5" r="1.8" fill="currentColor" />
+          </svg>
+          <span>Meridian</span>
+        </a>
+
+        <div class="sol-navr">
+          <button type="button" id="theme-toggle" class="sol-icon-btn" aria-label="Switch to dark theme"
+            title="Switch to dark theme">
+            <svg class="icon-moon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+            </svg>
+            <svg class="icon-sun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"
+              style="display:none;">
+              <circle cx="12" cy="12" r="4" />
+              <path
+                d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="auth-main" class="auth-main">
+      <div class="sol-wrap">
+        <div class="auth-grid">
+          <!-- Left Column: Security Overview & 2-Step Tracker -->
+          <div>
+            <h1 id="auth-heading" class="auth-h1">Sign in with 2-step verification.</h1>
+            <p id="auth-subtitle" class="auth-sub">
+              Verify your account with your password and a 6-digit one-time code before accessing saved MySQL trips and
+              TravelBot.
+            </p>
+
+            <ol class="auth-track" aria-label="Authentication steps">
+              <li id="track-step-1" class="auth-step-item" data-state="active">
+                <span class="auth-step-num" aria-hidden="true">01</span>
+                <div class="auth-step-text">
+                  <strong>Account Credentials</strong>
+                  <span>Confirm your email and password or create a new profile.</span>
+                </div>
+              </li>
+              <li id="track-step-2" class="auth-step-item" data-state="pending">
+                <span class="auth-step-num" aria-hidden="true">02</span>
+                <div class="auth-step-text">
+                  <strong>6-Digit OTP Verification</strong>
+                  <span>Enter the 6-digit verification PIN sent to your Gmail inbox.</span>
+                </div>
+              </li>
+            </ol>
+          </div>
+
+          <!-- Right Column: Step 1 Credentials + Step 2 OTP Verification -->
+          <section class="auth-card" aria-label="Sign in and verification card">
+            <div id="auth-error" class="alert-error" style="display: none;" role="alert"></div>
+
+            <!-- Step 1: Credentials Form -->
+            <div id="step-credentials">
+              <div class="auth-tabs" role="tablist" aria-label="Account mode">
+                <button type="button" id="tab-login" class="auth-tab active" role="tab" aria-selected="true">Sign
+                  In</button>
+                <button type="button" id="tab-register" class="auth-tab" role="tab"
+                  aria-selected="false">Register</button>
+              </div>
+
+              <form id="auth-form" class="travel-form">
+                <div id="auth-name-group" class="field-group" style="display: none;">
+                  <label for="auth-name">Full Name</label>
+                  <input id="auth-name" type="text" placeholder="e.g. Konark Verma" autocomplete="name">
+                </div>
+
+                <div class="field-group">
+                  <label for="auth-email">Email Address</label>
+                  <input id="auth-email" type="email" placeholder="you@example.com" required autocomplete="email">
+                </div>
+
+                <div class="field-group">
+                  <label for="auth-password">Password (minimum 6 characters)</label>
+                  <div class="pw-wrap">
+                    <input id="auth-password" type="password" placeholder="Enter your password" required minlength="6"
+                      autocomplete="current-password">
+                    <button type="button" id="toggle-pw-btn" class="pw-toggle" aria-label="Show password"
+                      title="Show password">
+                      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                        <circle cx="12" cy="12" r="3" />
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+
+                <button id="auth-submit-btn" type="submit" class="sol-btn">Continue to Verification</button>
+              </form>
+            </div>
+
+            <!-- Step 2: 6-Digit OTP Verification -->
+            <div id="step-otp" class="otp-panel" hidden>
+              <div class="otp-head">
+                <h2>Enter verification code</h2>
+                <span id="otp-countdown" class="otp-timer" aria-live="polite">05:00</span>
+              </div>
+
+              <p id="otp-desc" class="otp-desc">
+                Enter the 6-digit verification PIN sent to your email inbox to complete sign-in.
+              </p>
+
+              <form id="otp-form">
+                <div id="otp-boxes" class="otp-boxes" role="group" aria-label="6-digit verification code">
+                  <input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" class="otp-digit"
+                    aria-label="Digit 1" autocomplete="one-time-code">
+                  <input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" class="otp-digit"
+                    aria-label="Digit 2">
+                  <input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" class="otp-digit"
+                    aria-label="Digit 3">
+                  <input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" class="otp-digit"
+                    aria-label="Digit 4">
+                  <input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" class="otp-digit"
+                    aria-label="Digit 5">
+                  <input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" class="otp-digit"
+                    aria-label="Digit 6">
+                </div>
+
+                <div class="otp-actions">
+                  <button id="otp-verify-btn" type="submit" class="sol-btn">Verify and Sign In</button>
+                  <div class="otp-secondary-row">
+                    <button id="otp-resend-btn" type="button" class="sol-btn sol-btn-ghost">Resend Code</button>
+                    <button id="otp-back-btn" type="button" class="sol-btn sol-btn-ghost">Change Email</button>
+                  </div>
+                </div>
+              </form>
+            </div>
+          </section>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="/static/js/api.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      if (typeof isAuthenticated === 'function' && isAuthenticated()) {
+        window.location.href = '/index.html';
+        return;
+      }
+
+      // Theme persistence shared with landing/search/result pages
+      const THEME_KEY = 'tp_landing_theme';
+      const root = document.getElementById('sol-root');
+      const themeBtn = document.getElementById('theme-toggle');
+      let theme = 'light';
+      try {
+        const stored = localStorage.getItem(THEME_KEY);
+        if (stored === 'dark' || stored === 'light') theme = stored;
+        else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) theme = 'dark';
+      } catch (_) { }
+
+      function applyTheme(next) {
+        theme = next === 'dark' ? 'dark' : 'light';
+        if (theme === 'dark') root.setAttribute('data-theme', 'dark');
+        else root.removeAttribute('data-theme');
+        try { localStorage.setItem(THEME_KEY, theme); } catch (_) { }
+        if (themeBtn) {
+          const msg = theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme';
+          themeBtn.setAttribute('aria-label', msg);
+          themeBtn.setAttribute('title', msg);
+          const sun = themeBtn.querySelector('.icon-sun');
+          const moon = themeBtn.querySelector('.icon-moon');
+          if (sun && moon) {
+            sun.style.display = theme === 'dark' ? 'block' : 'none';
+            moon.style.display = theme === 'dark' ? 'none' : 'block';
+          }
+        }
+      }
+      applyTheme(theme);
+      if (themeBtn) {
+        themeBtn.addEventListener('click', () => applyTheme(theme === 'dark' ? 'light' : 'dark'));
+      }
+
+      // Auth & 2-Step OTP Elements
+      let mode = 'login';
+      let currentChallengeId = null;
+      let countdownTimer = 0;
+
+      const tabLogin = document.getElementById('tab-login');
+      const tabRegister = document.getElementById('tab-register');
+      const nameGroup = document.getElementById('auth-name-group');
+      const nameInput = document.getElementById('auth-name');
+      const emailInput = document.getElementById('auth-email');
+      const passwordInput = document.getElementById('auth-password');
+      const togglePwBtn = document.getElementById('toggle-pw-btn');
+      const submitBtn = document.getElementById('auth-submit-btn');
+      const heading = document.getElementById('auth-heading');
+      const subtitle = document.getElementById('auth-subtitle');
+      const errorBox = document.getElementById('auth-error');
+      const authForm = document.getElementById('auth-form');
+
+      const stepCreds = document.getElementById('step-credentials');
+      const stepOtp = document.getElementById('step-otp');
+      const trackStep1 = document.getElementById('track-step-1');
+      const trackStep2 = document.getElementById('track-step-2');
+      const otpDesc = document.getElementById('otp-desc');
+      const otpCountdown = document.getElementById('otp-countdown');
+      const otpDigits = Array.from(document.querySelectorAll('#otp-boxes .otp-digit'));
+      const otpForm = document.getElementById('otp-form');
+      const otpVerifyBtn = document.getElementById('otp-verify-btn');
+      const otpResendBtn = document.getElementById('otp-resend-btn');
+      const otpBackBtn = document.getElementById('otp-back-btn');
+
+      function showError(msg) {
+        errorBox.textContent = msg;
+        errorBox.style.display = 'block';
+      }
+
+      function clearError() {
+        errorBox.style.display = 'none';
+      }
+
+      function setMode(nextMode) {
+        mode = nextMode;
+        clearError();
+        if (mode === 'register') {
+          tabRegister.classList.add('active');
+          tabRegister.setAttribute('aria-selected', 'true');
+          tabLogin.classList.remove('active');
+          tabLogin.setAttribute('aria-selected', 'false');
+          nameGroup.style.display = 'flex';
+          nameInput.required = true;
+          passwordInput.autocomplete = 'new-password';
+          submitBtn.textContent = 'Create Account & Verify';
+          heading.textContent = 'Create your Meridian account.';
+          subtitle.textContent = 'Register with your details and confirm your 6-digit verification code to begin planning.';
+        } else {
+          tabLogin.classList.add('active');
+          tabLogin.setAttribute('aria-selected', 'true');
+          tabRegister.classList.remove('active');
+          tabRegister.setAttribute('aria-selected', 'false');
+          nameGroup.style.display = 'none';
+          nameInput.required = false;
+          passwordInput.autocomplete = 'current-password';
+          submitBtn.textContent = 'Continue to Verification';
+          heading.textContent = 'Sign in with 2-step verification.';
+          subtitle.textContent = 'Verify your account with your password and a 6-digit one-time code before accessing saved MySQL trips and TravelBot.';
+        }
+      }
+
+      tabLogin.addEventListener('click', () => setMode('login'));
+      tabRegister.addEventListener('click', () => setMode('register'));
+
+      if (togglePwBtn && passwordInput) {
+        togglePwBtn.addEventListener('click', () => {
+          const reveal = passwordInput.type === 'password';
+          passwordInput.type = reveal ? 'text' : 'password';
+          togglePwBtn.setAttribute('aria-label', reveal ? 'Hide password' : 'Show password');
+          togglePwBtn.setAttribute('title', reveal ? 'Hide password' : 'Show password');
+        });
+      }
+
+      function startTimer(seconds) {
+        window.clearInterval(countdownTimer);
+        let remaining = Math.max(0, Number(seconds) || 300);
+        function render() {
+          const mins = String(Math.floor(remaining / 60)).padStart(2, '0');
+          const secs = String(remaining % 60).padStart(2, '0');
+          otpCountdown.textContent = `${mins}:${secs}`;
+        }
+        render();
+        countdownTimer = window.setInterval(() => {
+          remaining = Math.max(0, remaining - 1);
+          render();
+          if (remaining === 0) {
+            window.clearInterval(countdownTimer);
+          }
+        }, 1000);
+      }
+
+      function clearOtpInputs() {
+        otpDigits.forEach((d) => { d.value = ''; });
+      }
+
+      function getOtpCode() {
+        return otpDigits.map((d) => d.value.trim()).join('');
+      }
+
+      function fillOtpCode(code) {
+        const clean = String(code || '').replace(/\D/g, '').slice(0, 6);
+        otpDigits.forEach((d, i) => {
+          d.value = clean[i] || '';
+        });
+        if (clean.length === 6 && otpDigits[5]) otpDigits[5].focus();
+      }
+
+      function enterOtpStep(challenge) {
+        currentChallengeId = challenge.challengeId;
+        clearError();
+        clearOtpInputs();
+
+        stepCreds.hidden = true;
+        stepOtp.hidden = false;
+        trackStep1.setAttribute('data-state', 'done');
+        trackStep2.setAttribute('data-state', 'active');
+
+        heading.textContent = 'Check your Gmail inbox.';
+        otpDesc.textContent = challenge.message || `A 6-digit verification PIN was sent to ${challenge.maskedEmail || 'your email'}.`;
+        otpVerifyBtn.textContent = mode === 'register' ? 'Verify & Create Account' : 'Verify & Sign In';
+
+        startTimer(challenge.expiresInSeconds || 300);
+        if (otpDigits[0]) otpDigits[0].focus();
+      }
+
+      function backToCredentials() {
+        window.clearInterval(countdownTimer);
+        currentChallengeId = null;
+        clearError();
+        stepOtp.hidden = true;
+        stepCreds.hidden = false;
+        trackStep1.setAttribute('data-state', 'active');
+        trackStep2.setAttribute('data-state', 'pending');
+        setMode(mode);
+        emailInput.focus();
+      }
+
+      // 6-box OTP keyboard navigation & paste handling
+      otpDigits.forEach((input, idx) => {
+        input.addEventListener('input', (e) => {
+          const val = e.target.value.replace(/\D/g, '');
+          if (val.length > 1) {
+            fillOtpCode(val);
+            return;
+          }
+          e.target.value = val;
+          if (val && idx < otpDigits.length - 1) {
+            otpDigits[idx + 1].focus();
+          }
+        });
+
+        input.addEventListener('keydown', (e) => {
+          if (e.key === 'Backspace' && !input.value && idx > 0) {
+            otpDigits[idx - 1].focus();
+            otpDigits[idx - 1].value = '';
+          } else if (e.key === 'ArrowLeft' && idx > 0) {
+            e.preventDefault();
+            otpDigits[idx - 1].focus();
+          } else if (e.key === 'ArrowRight' && idx < otpDigits.length - 1) {
+            e.preventDefault();
+            otpDigits[idx + 1].focus();
+          }
+        });
+
+        input.addEventListener('paste', (e) => {
+          const pasted = (e.clipboardData || window.clipboardData).getData('text');
+          if (pasted && /\d/.test(pasted)) {
+            e.preventDefault();
+            fillOtpCode(pasted);
+          }
+        });
+      });
+
+      if (otpBackBtn) {
+        otpBackBtn.addEventListener('click', backToCredentials);
+      }
+
+      // Step 1 Submit -> Request OTP Challenge
+      authForm.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        clearError();
+        submitBtn.disabled = true;
+        const originalText = submitBtn.textContent;
+        submitBtn.textContent = 'Sending verification code...';
+
+        try {
+          const payload = {
+            email: emailInput.value.trim(),
+            password: passwordInput.value
+          };
+          if (mode === 'register') {
+            payload.name = nameInput.value.trim();
+          }
+
+          const endpoint = mode === 'register'
+            ? '/api/auth/otp/request-register'
+            : '/api/auth/otp/request-login';
+
+          const challenge = await apiFetch(endpoint, {
+            method: 'POST',
+            body: JSON.stringify(payload),
+            skipAuthRedirect: true
+          });
+
+          enterOtpStep(challenge);
+        } catch (err) {
+          showError(err.message || 'Could not start verification.');
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.textContent = originalText;
+        }
+      });
+
+      // Step 2 Submit -> Verify 6-Digit OTP & Issue JWT
+      otpForm.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        clearError();
+        const code = getOtpCode();
+        if (code.length !== 6) {
+          showError('Please enter all 6 digits of your verification code.');
+          const firstEmpty = otpDigits.find((d) => !d.value) || otpDigits[0];
+          if (firstEmpty) firstEmpty.focus();
+          return;
+        }
+
+        otpVerifyBtn.disabled = true;
+        const originalText = otpVerifyBtn.textContent;
+        otpVerifyBtn.textContent = 'Verifying code...';
+
+        try {
+          const data = await apiFetch('/api/auth/otp/verify', {
+            method: 'POST',
+            body: JSON.stringify({
+              challengeId: currentChallengeId,
+              otp: code
+            }),
+            skipAuthRedirect: true
+          });
+
+          setAuthSession(data);
+          const params = new URLSearchParams(window.location.search);
+          const next = params.get('next');
+          window.location.href = (next && next.startsWith('/')) ? next : '/index.html';
+        } catch (err) {
+          showError(err.message || 'Verification failed.');
+        } finally {
+          otpVerifyBtn.disabled = false;
+          otpVerifyBtn.textContent = originalText;
+        }
+      });
+
+      // Resend OTP
+      if (otpResendBtn) {
+        otpResendBtn.addEventListener('click', async () => {
+          if (!currentChallengeId) return;
+          clearError();
+          otpResendBtn.disabled = true;
+          otpResendBtn.textContent = 'Sending...';
+          try {
+            const refreshed = await apiFetch('/api/auth/otp/resend', {
+              method: 'POST',
+              body: JSON.stringify({ challengeId: currentChallengeId }),
+              skipAuthRedirect: true
+            });
+            enterOtpStep(refreshed);
+          } catch (err) {
+            showError(err.message || 'Could not resend verification code.');
+          } finally {
+            otpResendBtn.disabled = false;
+            otpResendBtn.textContent = 'Resend Code';
+          }
+        });
+      }
+    })();
+  </script>
+</body>
+
+</html>

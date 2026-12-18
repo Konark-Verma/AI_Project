@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en" data-type="software" data-radius="soft" data-buttons="solid" data-motion="full">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="page-type" content="software">
+  <meta name="site-kind" content="software">
+  <title>Plan Your Journey — Meridian</title>
+  <meta name="description"
+    content="Configure origin, destination, travelers, duration, budget, and transport preference to generate a mapped AI travel itinerary.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/search.css">
+</head>
+
+<body style="margin:0;">
+  <div id="sol-root" class="sol-root">
+    <a class="sol-skip" href="#main-content">Skip to content</a>
+
+    <!-- Top Navigation matching Landing Page -->
+    <header class="sol-nav">
+      <div class="sol-wrap">
+        <a href="/index.html" class="sol-brand" aria-label="Meridian Home">
+          <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="7" cy="7" r="2.2" fill="currentColor" />
+            <circle cx="13" cy="6" r="1.7" fill="#1aa59a" />
+            <circle cx="18" cy="9" r="2.1" fill="currentColor" />
+            <circle cx="6" cy="14" r="1.8" fill="#1aa59a" />
+            <circle cx="12" cy="12" r="2.4" fill="currentColor" />
+            <circle cx="17" cy="16" r="1.9" fill="#1aa59a" />
+            <circle cx="10" cy="18.5" r="1.8" fill="currentColor" />
+          </svg>
+          <span>Meridian</span>
+        </a>
+
+        <nav class="sol-links" aria-label="Primary navigation">
+          <a href="/index.html">Home</a>
+          <a href="/search.html" aria-current="page">Plan Trip</a>
+          <a href="/chat.html">TravelBot</a>
+        </nav>
+
+        <div class="sol-navr">
+          <button type="button" id="theme-toggle" class="sol-icon-btn" aria-label="Switch to dark theme"
+            title="Switch to dark theme">
+            <svg class="icon-moon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+            </svg>
+            <svg class="icon-sun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"
+              style="display:none;">
+              <circle cx="12" cy="12" r="4" />
+              <path
+                d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+            </svg>
+          </button>
+
+          <span id="nav-user-chip" class="sol-user-chip" hidden>Traveler</span>
+          <a href="/chat.html" class="sol-btn sol-btn-ghost sol-pill">Ask TravelBot</a>
+          <button type="button" id="nav-signout-btn" class="sol-btn sol-pill" hidden>Sign Out</button>
+        </div>
+      </div>
+    </header>
+
+    <main id="main-content" class="plan-main">
+      <div class="sol-wrap">
+        <div class="plan-grid">
+          <!-- Left Column: Context, Scope Selector & Live Snapshot -->
+          <div>
+            <a href="/index.html" class="plan-back">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M19 12H5M12 19l-7-7 7-7" />
+              </svg>
+              Back to Home
+            </a>
+
+            <h1 class="plan-h1">Plan your journey in one pass.</h1>
+            <p id="type-label" class="plan-sub">
+              Enter cities, travelers, days, departure date, and INR budget to build a mapped itinerary.
+            </p>
+
+            <!-- Live Geodesic Corridor Preview -->
+            <section class="plan-corridor" aria-label="Live route corridor preview">
+              <div class="corridor-head">
+                <span class="plan-label-sm">Corridor Radar</span>
+                <div class="corridor-codes">
+                  <span id="corridor-iata">MAA &rarr; DEL</span>
+                  <button type="button" id="swap-cities-btn" class="corridor-swap"
+                    title="Swap origin and destination">Swap</button>
+                </div>
+              </div>
+              <div class="corridor-stage">
+                <canvas id="corridor-canvas" aria-hidden="true"></canvas>
+              </div>
+              <div class="corridor-metrics">
+                <div class="corridor-metric">
+                  <small>Geodesic Distance</small>
+                  <strong id="corridor-distance">1,757 km</strong>
+                </div>
+                <div class="corridor-metric">
+                  <small>Estimated Transit</small>
+                  <strong id="corridor-transit">~2h 50m flight · ~28h train</strong>
+                </div>
+              </div>
+            </section>
+          </div>
+
+          <!-- Right Column: Search & Route Configuration Card -->
+          <section class="plan-card" aria-labelledby="form-card-heading">
+            <div class="plan-card-head">
+              <h2 id="form-card-heading">Route Parameters</h2>
+              <span>ML + GEMINI</span>
+            </div>
+
+            <div id="plan-error" class="alert-error" style="display: none;" role="alert"></div>
+
+            <form id="trip-search-form" class="travel-form">
+              <div class="form-row-2">
+                <div class="field-group">
+                  <label for="source">From City</label>
+                  <input id="source" type="text" placeholder="e.g. Chennai" required>
+                </div>
+                <div class="field-group">
+                  <label for="destination">Destination</label>
+                  <input id="destination" type="text" placeholder="e.g. Delhi" required>
+                </div>
+              </div>
+
+              <div class="form-row-2">
+                <div class="field-group">
+                  <label for="travelers">Travelers</label>
+                  <input id="travelers" type="number" min="1" placeholder="e.g. 2" required>
+                </div>
+                <div class="field-group">
+                  <label for="days">Travel Days</label>
+                  <input id="days" type="number" min="1" placeholder="e.g. 4" required>
+                </div>
+              </div>
+
+              <div class="form-row-2">
+                <div class="field-group">
+                  <label for="budget">Total Budget (INR)</label>
+                  <input id="budget" type="number" min="1" step="any" placeholder="e.g. 32000" required>
+                </div>
+                <div class="field-group">
+                  <label for="departure-date">Departure Date</label>
+                  <input id="departure-date" type="date" required>
+                </div>
+              </div>
+
+              <div class="field-group">
+                <label for="forced-transport">Transport Preference</label>
+                <select id="forced-transport">
+                  <option value="">Auto (ML Recommended)</option>
+                  <option value="Flight">Flight</option>
+                  <option value="Train">Train</option>
+                  <option value="Bus">Bus</option>
+                  <option value="Cab">Cab</option>
+                </select>
+              </div>
+
+              <button id="plan-submit-btn" type="submit" class="sol-btn plan-submit">
+                Generate Travel Plan
+              </button>
+            </form>
+
+            <p class="plan-footnote">
+              Generates geodesic route coordinates, transport recommendation, live attractions, and saves to your trip
+              history.
+            </p>
+          </section>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="/static/js/api.js"></script>
+  <script src="/static/js/script.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      if (typeof requireAuth === 'function' && !requireAuth()) return;
+
+      // Sync theme with landing page (tp_landing_theme)
+      const THEME_KEY = 'tp_landing_theme';
+      const root = document.getElementById('sol-root');
+      const themeBtn = document.getElementById('theme-toggle');
+      let theme = 'light';
+      try {
+        const stored = localStorage.getItem(THEME_KEY);
+        if (stored === 'dark' || stored === 'light') theme = stored;
+        else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) theme = 'dark';
+      } catch (_) { }
+
+      function applyTheme(next) {
+        theme = next === 'dark' ? 'dark' : 'light';
+        if (theme === 'dark') root.setAttribute('data-theme', 'dark');
+        else root.removeAttribute('data-theme');
+        try { localStorage.setItem(THEME_KEY, theme); } catch (_) { }
+        if (themeBtn) {
+          const msg = theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme';
+          themeBtn.setAttribute('aria-label', msg);
+          themeBtn.setAttribute('title', msg);
+          const sun = themeBtn.querySelector('.icon-sun');
+          const moon = themeBtn.querySelector('.icon-moon');
+          if (sun && moon) {
+            sun.style.display = theme === 'dark' ? 'block' : 'none';
+            moon.style.display = theme === 'dark' ? 'none' : 'block';
+          }
+        }
+      }
+
+      applyTheme(theme);
+      if (themeBtn) {
+        themeBtn.addEventListener('click', () => applyTheme(theme === 'dark' ? 'light' : 'dark'));
+      }
+
+      // User session chip + Sign Out
+      const userChip = document.getElementById('nav-user-chip');
+      const signOutBtn = document.getElementById('nav-signout-btn');
+      if (typeof getAuthUser === 'function') {
+        const user = getAuthUser();
+        const displayName = user && (user.name || user.fullName || user.email);
+        if (displayName && userChip && typeof escapeHtml === 'function') {
+          userChip.innerHTML = escapeHtml(displayName);
+          userChip.hidden = false;
+        }
+      }
+      if (signOutBtn && typeof clearAuthSession === 'function') {
+        signOutBtn.hidden = false;
+        signOutBtn.addEventListener('click', () => {
+          clearAuthSession();
+          window.location.href = '/login.html';
+        });
+      }
+
+      // URL Parameter Prefill & Unified Route Scope
+      const params = new URLSearchParams(window.location.search);
+
+      function setScope(rawType) {
+        const normalized = (rawType === 'international') ? 'international' : 'city';
+        localStorage.setItem('travelType', normalized);
+      }
+
+      const initialType = params.get('type') || 'city';
+      setScope(initialType);
+
+      ['source', 'destination', 'travelers', 'budget', 'days'].forEach((field) => {
+        const val = params.get(field);
+        const input = document.getElementById(field);
+        if (val && input) input.value = val;
+      });
+
+      const dateInput = document.getElementById('departure-date');
+      if (dateInput) {
+        const formatIsoDate = (dt) => {
+          const y = dt.getFullYear();
+          const m = String(dt.getMonth() + 1).padStart(2, '0');
+          const d = String(dt.getDate()).padStart(2, '0');
+          return `${y}-${m}-${d}`;
+        };
+        const today = new Date();
+        const defaultDate = new Date(today.getTime());
+        defaultDate.setDate(defaultDate.getDate() + 7);
+        dateInput.min = formatIsoDate(today);
+        const dateParam = params.get('departureDate') || params.get('date');
+        dateInput.value = (dateParam && /^\d{4}-\d{2}-\d{2}$/.test(dateParam))
+          ? dateParam
+          : formatIsoDate(defaultDate);
+      }
+
+      const transportParam = params.get('transport');
+      const transportSelect = document.getElementById('forced-transport');
+      if (transportParam && transportSelect) {
+        const match = Array.from(transportSelect.options).find(
+          (opt) => opt.value.toLowerCase() === transportParam.toLowerCase()
+        );
+        if (match) transportSelect.value = match.value;
+      }
+
+      // Live Corridor Radar Canvas & Airport/Distance Preview
+      const CITY_COORDS = {
+        chennai: { code: 'MAA', lat: 13.08, lon: 80.27, label: 'Chennai' },
+        madras: { code: 'MAA', lat: 13.08, lon: 80.27, label: 'Chennai' },
+        delhi: { code: 'DEL', lat: 28.61, lon: 77.21, label: 'Delhi' },
+        'new delhi': { code: 'DEL', lat: 28.61, lon: 77.21, label: 'New Delhi' },
+        mumbai: { code: 'BOM', lat: 19.08, lon: 72.88, label: 'Mumbai' },
+        bombay: { code: 'BOM', lat: 19.08, lon: 72.88, label: 'Mumbai' },
+        raipur: { code: 'RPR', lat: 21.25, lon: 81.63, label: 'Raipur' },
+        bengaluru: { code: 'BLR', lat: 12.97, lon: 77.59, label: 'Bengaluru' },
+        bangalore: { code: 'BLR', lat: 12.97, lon: 77.59, label: 'Bengaluru' },
+        kolkata: { code: 'CCU', lat: 22.57, lon: 88.36, label: 'Kolkata' },
+        hyderabad: { code: 'HYD', lat: 17.38, lon: 78.49, label: 'Hyderabad' },
+        goa: { code: 'GOI', lat: 15.38, lon: 73.83, label: 'Goa' },
+        pune: { code: 'PNQ', lat: 18.52, lon: 73.86, label: 'Pune' },
+        jaipur: { code: 'JAI', lat: 26.91, lon: 75.79, label: 'Jaipur' },
+        kochi: { code: 'COK', lat: 9.93, lon: 76.27, label: 'Kochi' },
+        ahmedabad: { code: 'AMD', lat: 23.02, lon: 72.57, label: 'Ahmedabad' },
+        lucknow: { code: 'LKO', lat: 26.85, lon: 80.95, label: 'Lucknow' },
+        varanasi: { code: 'VNS', lat: 25.32, lon: 82.97, label: 'Varanasi' },
+        bhubaneswar: { code: 'BBI', lat: 20.29, lon: 85.82, label: 'Bhubaneswar' },
+        nagpur: { code: 'NAG', lat: 21.15, lon: 79.09, label: 'Nagpur' },
+        indore: { code: 'IDR', lat: 22.72, lon: 75.86, label: 'Indore' },
+        chandigarh: { code: 'IXC', lat: 30.73, lon: 76.78, label: 'Chandigarh' },
+        srinagar: { code: 'SXR', lat: 34.08, lon: 74.79, label: 'Srinagar' },
+        guwahati: { code: 'GAU', lat: 26.14, lon: 91.74, label: 'Guwahati' },
+        udaipur: { code: 'UDR', lat: 24.58, lon: 73.71, label: 'Udaipur' },
+        tokyo: { code: 'TYO', lat: 35.68, lon: 139.77, label: 'Tokyo' },
+        dubai: { code: 'DXB', lat: 25.20, lon: 55.27, label: 'Dubai' },
+        singapore: { code: 'SIN', lat: 1.35, lon: 103.82, label: 'Singapore' },
+        london: { code: 'LON', lat: 51.51, lon: -0.13, label: 'London' },
+        paris: { code: 'PAR', lat: 48.86, lon: 2.35, label: 'Paris' },
+        bangkok: { code: 'BKK', lat: 13.76, lon: 100.50, label: 'Bangkok' },
+        'new york': { code: 'NYC', lat: 40.71, lon: -74.01, label: 'New York' },
+        sydney: { code: 'SYD', lat: -33.87, lon: 151.21, label: 'Sydney' },
+        bali: { code: 'DPS', lat: -8.65, lon: 115.22, label: 'Bali' },
+        doha: { code: 'DOH', lat: 25.29, lon: 51.53, label: 'Doha' }
+      };
+
+      const sourceInput = document.getElementById('source');
+      const destInput = document.getElementById('destination');
+      const iataReadout = document.getElementById('corridor-iata');
+      const distReadout = document.getElementById('corridor-distance');
+      const transitReadout = document.getElementById('corridor-transit');
+      const swapBtn = document.getElementById('swap-cities-btn');
+      const canvas = document.getElementById('corridor-canvas');
+
+      function lookupCity(raw, fallbackKey) {
+        const cleaned = (raw || '').trim();
+        const key = cleaned.toLowerCase().split(',')[0].trim();
+        if (key && CITY_COORDS[key]) return { ...CITY_COORDS[key], known: true };
+        if (cleaned) {
+          const letters = cleaned.replace(/[^a-zA-Z]/g, '').toUpperCase();
+          return {
+            code: (letters.slice(0, 3) || 'SRC').padEnd(3, 'X'),
+            label: cleaned,
+            lat: null,
+            lon: null,
+            known: false
+          };
+        }
+        return { ...CITY_COORDS[fallbackKey], known: true, placeholder: true };
+      }
+
+      function haversineKm(a, b) {
+        const rad = Math.PI / 180;
+        const dLat = (b.lat - a.lat) * rad;
+        const dLon = (b.lon - a.lon) * rad;
+        const h = Math.sin(dLat / 2) ** 2
+          + Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.sin(dLon / 2) ** 2;
+        return Math.round(6371 * 2 * Math.atan2(Math.sqrt(h), Math.sqrt(1 - h)));
+      }
+
+      function formatFlightMins(km) {
+        const mins = Math.round((km / 760) * 60 + 35);
+        const h = Math.floor(mins / 60);
+        const m = mins % 60;
+        return `~${h}h ${m}m flight`;
+      }
+
+      let radarState = {
+        srcLabel: 'Chennai',
+        dstLabel: 'Delhi',
+        srcCode: 'MAA',
+        dstCode: 'DEL',
+        km: 1757,
+        isCustom: false,
+        ptrX: -999,
+        ptrY: -999
+      };
+
+      function refreshCorridorTelemetry() {
+        const src = lookupCity(sourceInput ? sourceInput.value : '', 'chennai');
+        const dst = lookupCity(destInput ? destInput.value : '', 'delhi');
+
+        radarState.srcCode = src.code;
+        radarState.dstCode = dst.code;
+        radarState.srcLabel = src.label;
+        radarState.dstLabel = dst.label;
+
+        if (iataReadout) {
+          iataReadout.textContent = `${src.code} → ${dst.code}`;
+        }
+
+        if (src.known && dst.known && src.lat !== null && dst.lat !== null) {
+          const km = haversineKm(src, dst);
+          radarState.km = km;
+          radarState.isCustom = false;
+          if (distReadout) distReadout.textContent = `${km.toLocaleString('en-IN')} km`;
+          if (transitReadout) {
+            if (km > 3500) {
+              transitReadout.textContent = `${formatFlightMins(km)} · Direct / 1-stop air`;
+            } else {
+              const trainHrs = Math.max(2, Math.round(km / 62));
+              transitReadout.textContent = `${formatFlightMins(km)} · ~${trainHrs}h train`;
+            }
+          }
+        } else {
+          radarState.km = 1200;
+          radarState.isCustom = true;
+          if (distReadout) distReadout.textContent = 'Resolved on plan';
+          if (transitReadout) transitReadout.textContent = 'ML + live flight lookup';
+        }
+      }
+
+      if (sourceInput) sourceInput.addEventListener('input', refreshCorridorTelemetry);
+      if (destInput) destInput.addEventListener('input', refreshCorridorTelemetry);
+      if (swapBtn && sourceInput && destInput) {
+        swapBtn.addEventListener('click', () => {
+          const tmp = sourceInput.value;
+          sourceInput.value = destInput.value;
+          destInput.value = tmp;
+          refreshCorridorTelemetry();
+        });
+      }
+      refreshCorridorTelemetry();
+
+      // Animated Stippled Arc Canvas
+      if (canvas && canvas.getContext) {
+        const ctx = canvas.getContext('2d');
+        let cw = 0, ch = 0, progress = 0;
+
+        function resizeCanvas() {
+          const rect = canvas.parentElement.getBoundingClientRect();
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          cw = Math.max(240, Math.round(rect.width));
+          ch = Math.max(130, Math.round(rect.height));
+          canvas.width = Math.round(cw * dpr);
+          canvas.height = Math.round(ch * dpr);
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+
+        canvas.addEventListener('pointermove', (e) => {
+          const r = canvas.getBoundingClientRect();
+          radarState.ptrX = e.clientX - r.left;
+          radarState.ptrY = e.clientY - r.top;
+        });
+        canvas.addEventListener('pointerleave', () => {
+          radarState.ptrX = -999;
+          radarState.ptrY = -999;
+        });
+
+        function drawRadar() {
+          if (!cw || !ch) return;
+          ctx.clearRect(0, 0, cw, ch);
+          const isDark = theme === 'dark';
+          const gridRgb = isDark ? '241,241,238' : '18,59,58';
+          const accRgb = isDark ? '45,212,191' : '13,116,108';
+          const textColor = isDark ? '#f1f1ee' : '#141414';
+
+          // Stippled coordinate grid
+          const step = 18;
+          for (let x = 14; x < cw - 10; x += step) {
+            for (let y = 14; y < ch - 10; y += step) {
+              const distPtr = Math.hypot(x - radarState.ptrX, y - radarState.ptrY);
+              const boost = distPtr < 55 ? (1 - distPtr / 55) * 0.45 : 0;
+              ctx.fillStyle = boost > 0.08
+                ? `rgba(${accRgb}, ${(0.22 + boost).toFixed(2)})`
+                : `rgba(${gridRgb}, ${isDark ? 0.14 : 0.17})`;
+              ctx.beginPath();
+              ctx.arc(x, y, 1.15 + boost * 1.4, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+
+          const ax = cw * 0.17;
+          const ay = ch * 0.68;
+          const bx = cw * 0.83;
+          const by = ch * 0.36;
+          const lift = Math.min(72, Math.max(36, (radarState.km / 3500) * 65));
+          const ctrlX = (ax + bx) * 0.5;
+          const ctrlY = Math.min(ay, by) - lift;
+
+          // Dotted route curve
+          ctx.save();
+          ctx.setLineDash([4, 5]);
+          ctx.strokeStyle = `rgba(${accRgb}, ${isDark ? 0.55 : 0.65})`;
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.moveTo(ax, ay);
+          ctx.quadraticCurveTo(ctrlX, ctrlY, bx, by);
+          ctx.stroke();
+          ctx.restore();
+
+          // Gliding aircraft/route beacon
+          const t = progress;
+          const inv = 1 - t;
+          const px = inv * inv * ax + 2 * inv * t * ctrlX + t * t * bx;
+          const py = inv * inv * ay + 2 * inv * t * ctrlY + t * t * by;
+
+          ctx.fillStyle = `rgba(${accRgb}, 0.25)`;
+          ctx.beginPath();
+          ctx.arc(px, py, 8, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = `rgb(${accRgb})`;
+          ctx.beginPath();
+          ctx.arc(px, py, 3.2, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Endpoints + city labels
+          [[ax, ay, radarState.srcLabel], [bx, by, radarState.dstLabel]].forEach(([x, y, label]) => {
+            ctx.fillStyle = `rgb(${accRgb})`;
+            ctx.beginPath();
+            ctx.arc(x, y, 4.2, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.font = '600 12.5px Inter, system-ui, sans-serif';
+            ctx.fillStyle = textColor;
+            ctx.textAlign = x < cw * 0.5 ? 'left' : 'right';
+            ctx.fillText(label, x < cw * 0.5 ? x - 4 : x + 4, y + 18);
+          });
+
+          progress = (progress + 0.0045) % 1;
+          window.requestAnimationFrame(drawRadar);
+        }
+        window.requestAnimationFrame(drawRadar);
+      }
+
+      document.getElementById('trip-search-form').addEventListener('submit', async (event) => {
+        event.preventDefault();
+        await planTrip();
+      });
+    })();
+  </script>
+</body>
+
+</html>

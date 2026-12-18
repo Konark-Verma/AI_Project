@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en" data-type="software" data-radius="soft" data-buttons="pill" data-motion="full">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="page-type" content="software">
+  <meta name="site-kind" content="software">
+  <title>AI Travel Plan — Meridian</title>
+  <meta name="description" content="Inspect your generated travel itinerary, switch transport modes, review budget allocations, and chat with the trip assistant alongside the interactive map.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/result.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+  <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+</head>
+<body style="margin:0;">
+  <div id="sol-root" class="sol-root">
+    <a class="sol-skip" href="#main-results">Skip to itinerary</a>
+
+    <!-- Header matching Landing & Search Pages -->
+    <header class="result-header">
+      <div class="result-brand-group">
+        <a href="/index.html" class="sol-brand" aria-label="Meridian Home">
+          <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="7" cy="7" r="2.2" fill="currentColor"/>
+            <circle cx="13" cy="6" r="1.7" fill="#1aa59a"/>
+            <circle cx="18" cy="9" r="2.1" fill="currentColor"/>
+            <circle cx="6" cy="14" r="1.8" fill="#1aa59a"/>
+            <circle cx="12" cy="12" r="2.4" fill="currentColor"/>
+            <circle cx="17" cy="16" r="1.9" fill="#1aa59a"/>
+            <circle cx="10" cy="18.5" r="1.8" fill="currentColor"/>
+          </svg>
+          <span>Meridian</span>
+        </a>
+        <span class="result-divider" aria-hidden="true"></span>
+        <h1 id="trip-page-title">Your AI Travel Plan</h1>
+      </div>
+
+      <div class="result-nav-links">
+        <button type="button" id="theme-toggle" class="sol-icon-btn" aria-label="Switch to dark theme" title="Switch to dark theme">
+          <svg class="icon-moon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+          <svg class="icon-sun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:none;">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+          </svg>
+        </button>
+
+        <a class="nav-btn nav-btn-outline" href="/index.html">Home</a>
+        <a class="nav-btn nav-btn-outline" href="/search.html">New Trip</a>
+        <a class="nav-btn nav-btn-outline" href="/chat.html">TravelBot</a>
+        <div id="nav-auth-actions" class="nav-actions"></div>
+      </div>
+    </header>
+
+    <main id="main-results" class="result-layout">
+      <div class="info-panel">
+        <div id="results">
+          <div class="card">
+            <p>Loading your travel plan...</p>
+          </div>
+        </div>
+
+        <section id="trip-chat-widget" class="chat-widget card" aria-labelledby="trip-chat-heading">
+          <h2 id="trip-chat-heading">Trip Assistant</h2>
+          <div id="chat-body" class="chat-body" role="log" aria-live="polite" aria-label="Trip conversation"></div>
+          <form id="chat-form" class="chat-form">
+            <label for="chat-message" class="sol-sr">Ask about your itinerary, budget, transport, or weather</label>
+            <input id="chat-message" type="text" placeholder="Ask a question or propose edits (e.g. Replace Day 2 with street food)...">
+            <button id="chat-send-btn" type="submit">Send</button>
+          </form>
+        </section>
+      </div>
+
+      <section class="map-panel" aria-label="Interactive route map">
+        <div id="map"></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/static/js/api.js"></script>
+  <script src="/static/js/script.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      const THEME_KEY = 'tp_landing_theme';
+      const root = document.getElementById('sol-root');
+      const themeBtn = document.getElementById('theme-toggle');
+      let theme = 'light';
+      try {
+        const stored = localStorage.getItem(THEME_KEY);
+        if (stored === 'dark' || stored === 'light') theme = stored;
+        else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) theme = 'dark';
+      } catch (_) {}
+
+      function applyTheme(next) {
+        theme = next === 'dark' ? 'dark' : 'light';
+        if (theme === 'dark') root.setAttribute('data-theme', 'dark');
+        else root.removeAttribute('data-theme');
+        try { localStorage.setItem(THEME_KEY, theme); } catch (_) {}
+        if (themeBtn) {
+          const msg = theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme';
+          themeBtn.setAttribute('aria-label', msg);
+          themeBtn.setAttribute('title', msg);
+          const sun = themeBtn.querySelector('.icon-sun');
+          const moon = themeBtn.querySelector('.icon-moon');
+          if (sun && moon) {
+            sun.style.display = theme === 'dark' ? 'block' : 'none';
+            moon.style.display = theme === 'dark' ? 'none' : 'block';
+          }
+        }
+      }
+
+      applyTheme(theme);
+      if (themeBtn) {
+        themeBtn.addEventListener('click', () => applyTheme(theme === 'dark' ? 'light' : 'dark'));
+      }
+
+      window.addEventListener('load', () => {
+        const shareToken = new URLSearchParams(window.location.search).get('share');
+        if (shareToken) {
+          renderTopNavAuth('nav-auth-actions');
+          loadSharedResults(shareToken);
+          return;
+        }
+        if (!requireAuth()) return;
+        renderTopNavAuth('nav-auth-actions');
+        loadResults();
+      });
+    })();
+  </script>
+</body>
+</html>

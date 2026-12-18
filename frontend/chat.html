@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en" data-type="software" data-radius="round" data-buttons="pill" data-motion="full">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="page-type" content="software">
+  <meta name="site-kind" content="software">
+  <title>TravelBot — Conversational AI Trip Studio</title>
+  <meta name="description" content="Chat with TravelBot to draft routes, compare transport modes, estimate INR budgets, and save full travel itineraries to MySQL.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/chat.css">
+</head>
+<body style="margin:0;">
+  <div id="mpt-root" class="mpt-root" data-motion="full">
+    <a class="mpt-skip" href="#studio">Skip to content</a>
+
+    <!-- Sticky Living WebGL Sky (Mosaic -> Prism -> Waves) -->
+    <div id="mpt-sky" class="mpt-sky" aria-hidden="true">
+      <div class="mpt-grain"></div>
+    </div>
+
+    <!-- Frosted Sticky Header -->
+    <header id="mpt-header" class="mpt-header">
+      <div class="mpt-bar">
+        <a href="/index.html" class="mpt-brand" aria-label="Meridian Home">
+          <svg class="mpt-mark" viewBox="0 0 34 34" aria-hidden="true" focusable="false">
+            <rect width="34" height="34" rx="9" fill="#e8f6ff"/>
+            <path d="M9 8h16v5h-5.5v13h-5V13H9Z" fill="#06233a"/>
+            <rect x="24" y="21" width="3.5" height="3.5" rx="0.8" fill="#5fb2f2"/>
+          </svg>
+          <span>TravelBot</span>
+        </a>
+
+        <nav id="mpt-links" class="mpt-links" aria-label="Page sections">
+          <span id="mpt-pill" class="mpt-pill" aria-hidden="true"></span>
+          <a href="#studio" class="mpt-link" data-nav="studio">Studio</a>
+          <a href="#features" class="mpt-link" data-nav="features">Capabilities</a>
+          <a href="#presets" class="mpt-link" data-nav="presets">Templates</a>
+        </nav>
+
+        <div class="mpt-nav-right">
+          <span id="nav-user-tag" class="mpt-user-tag" hidden>Traveler</span>
+          <a href="/search.html" class="mpt-cta">Open Planner</a>
+          <a href="/index.html" class="mpt-cta">Back Home</a>
+          <button
+            type="button"
+            id="mpt-burger"
+            class="mpt-burger"
+            aria-expanded="false"
+            aria-controls="mpt-sheet"
+            aria-label="Toggle navigation menu"
+          >
+            <span></span>
+            <span></span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Sheet -->
+      <div id="mpt-sheet" class="mpt-sheet" data-open="false">
+        <div class="mpt-sheet-inner">
+          <div class="mpt-sheet-panel">
+            <a href="#studio" class="mpt-link">TravelBot Studio</a>
+            <a href="#features" class="mpt-link">Capabilities</a>
+            <a href="#presets" class="mpt-link">Prompt Templates</a>
+            <a href="/search.html" class="mpt-cta" style="margin-top:6px;">Open Planner</a>
+            <a href="/index.html" class="mpt-ghost" style="margin-top:4px;">Back Home</a>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main id="main-content">
+      <!-- Hero + Liquid-Glass TravelBot Studio -->
+      <section id="studio" class="mpt-hero" aria-labelledby="chat-h1">
+        <h1 id="chat-h1" class="mpt-h1">
+          <span class="mpt-sr">Describe your trip. TravelBot plans it.</span>
+          <span class="mpt-ptext" data-pixel-text="Describe your trip"></span>
+          <span class="mpt-ptext" data-pixel-text="TravelBot plans it"></span>
+        </h1>
+        <p class="mpt-hero-sub">
+          Tell TravelBot your origin, destination, travelers, days, and INR budget to get a scored itinerary ready to save in 1 click.
+        </p>
+
+        <div class="mpt-composer-wrap">
+          <div id="chat-studio" class="mpt-studio" data-nudge="false">
+            <span class="mpt-sheen" aria-hidden="true"></span>
+
+            <!-- Studio Top Status Bar -->
+            <div class="mpt-studio-head">
+              <div class="mpt-studio-status">
+                <span class="mpt-studio-dot" aria-hidden="true"></span>
+                <span>TravelBot Session · FastAPI + Gemini + ML</span>
+              </div>
+              <div class="mpt-studio-actions">
+                <button type="button" id="chat-clear-btn" class="mpt-mini-btn">Clear chat</button>
+              </div>
+            </div>
+
+            <!-- Live Conversation Thread -->
+            <div id="chat-body" class="mpt-thread" role="log" aria-live="polite" aria-label="TravelBot conversation"></div>
+
+            <!-- 5-Step Progress Indicator (Shown while /api/chat runs) -->
+            <div id="chat-build-strip" class="mpt-build" role="status" aria-live="polite" hidden>
+              <div class="mpt-build-head">
+                <span class="mpt-build-title">Planning your itinerary</span>
+                <span id="chat-build-pct" class="mpt-build-pct">20%</span>
+              </div>
+              <div class="mpt-progress" aria-hidden="true">
+                <span id="chat-build-bar"></span>
+              </div>
+              <ol id="chat-build-steps" class="mpt-steps">
+                <li class="mpt-step" data-state="active"><span class="mpt-step-dot" aria-hidden="true"></span><span>Reading prompt</span></li>
+                <li class="mpt-step" data-state="todo"><span class="mpt-step-dot" aria-hidden="true"></span><span>Geocoding cities</span></li>
+                <li class="mpt-step" data-state="todo"><span class="mpt-step-dot" aria-hidden="true"></span><span>Scoring transport</span></li>
+                <li class="mpt-step" data-state="todo"><span class="mpt-step-dot" aria-hidden="true"></span><span>Fetching sights</span></li>
+                <li class="mpt-step" data-state="todo"><span class="mpt-step-dot" aria-hidden="true"></span><span>Composing plan</span></li>
+              </ol>
+            </div>
+
+            <!-- Composer Form -->
+            <form id="chat-form" class="mpt-composer" aria-label="Message TravelBot">
+              <div class="mpt-field">
+                <label for="message" class="mpt-sr">Describe the trip you want to plan</label>
+                <textarea
+                  id="message"
+                  class="mpt-input"
+                  rows="2"
+                  autocomplete="off"
+                ></textarea>
+                <span id="chat-ph" class="mpt-ph" aria-hidden="true">
+                  <span id="chat-ph-text"></span><i class="mpt-caret"></i>
+                </span>
+              </div>
+
+              <div class="mpt-tools">
+                <div id="chat-scope-chips" class="mpt-chips" role="radiogroup" aria-label="Trip focus">
+                  <button type="button" role="radio" aria-checked="true" class="mpt-chip" data-scope="City Trip">
+                    <svg class="mpt-picon" viewBox="0 0 7 7" aria-hidden="true"><rect x="1" y="1" width="2" height="5"/><rect x="4" y="2" width="2" height="4"/></svg>
+                    <span>City Trip</span>
+                  </button>
+                  <button type="button" role="radio" aria-checked="false" class="mpt-chip" data-scope="International">
+                    <svg class="mpt-picon" viewBox="0 0 7 7" aria-hidden="true"><rect x="2" y="0" width="3" height="1"/><rect x="1" y="1" width="5" height="5"/><rect x="2" y="6" width="3" height="1"/></svg>
+                    <span>International</span>
+                  </button>
+                  <button type="button" role="radio" aria-checked="false" class="mpt-chip" data-scope="Weekend">
+                    <svg class="mpt-picon" viewBox="0 0 7 7" aria-hidden="true"><rect x="3" y="0" width="1" height="7"/><rect x="1" y="2" width="5" height="2"/></svg>
+                    <span>Weekend</span>
+                  </button>
+                  <button type="button" role="radio" aria-checked="false" class="mpt-chip" data-scope="Family">
+                    <svg class="mpt-picon" viewBox="0 0 7 7" aria-hidden="true"><rect x="1" y="1" width="2" height="2"/><rect x="4" y="1" width="2" height="2"/><rect x="1" y="4" width="5" height="2"/></svg>
+                    <span>Family</span>
+                  </button>
+                </div>
+
+                <div class="mpt-right">
+                  <div class="mpt-model-wrap">
+                    <button
+                      type="button"
+                      id="mode-menu-btn"
+                      class="mpt-model"
+                      aria-haspopup="menu"
+                      aria-expanded="false"
+                      aria-controls="mode-menu"
+                    >
+                      <svg class="mpt-picon" viewBox="0 0 7 7" aria-hidden="true"><rect x="4" y="0" width="2" height="1"/><rect x="3" y="1" width="2" height="1"/><rect x="2" y="2" width="2" height="1"/><rect x="1" y="3" width="5" height="1"/><rect x="3" y="4" width="2" height="1"/><rect x="2" y="5" width="2" height="1"/><rect x="1" y="6" width="2" height="1"/></svg>
+                      <span id="mode-menu-label">Auto (ML)</span>
+                      <svg class="mpt-chev" viewBox="0 0 10 6" aria-hidden="true">
+                        <path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                      </svg>
+                    </button>
+
+                    <div id="mode-menu" class="mpt-menu" role="menu" aria-label="Preferred transport" hidden>
+                      <button type="button" role="menuitemradio" aria-checked="true" class="mpt-menu-item" data-mode="Auto (ML)">
+                        <span>Auto (ML)</span>
+                        <small>Classifier pick</small>
+                      </button>
+                      <button type="button" role="menuitemradio" aria-checked="false" class="mpt-menu-item" data-mode="Flight">
+                        <span>Flight</span>
+                        <small>Long haul</small>
+                      </button>
+                      <button type="button" role="menuitemradio" aria-checked="false" class="mpt-menu-item" data-mode="Train">
+                        <span>Train</span>
+                        <small>Rail corridors</small>
+                      </button>
+                      <button type="button" role="menuitemradio" aria-checked="false" class="mpt-menu-item" data-mode="Cab">
+                        <span>Cab</span>
+                        <small>Short drives</small>
+                      </button>
+                      <button type="button" role="menuitemradio" aria-checked="false" class="mpt-menu-item" data-mode="Bus">
+                        <span>Bus</span>
+                        <small>Budget transit</small>
+                      </button>
+                    </div>
+                  </div>
+
+                  <button type="submit" id="chat-send-btn" class="mpt-send" aria-label="Send message" data-ready="false">
+                    <svg class="mpt-picon" viewBox="0 0 7 7" aria-hidden="true">
+                      <rect x="3" y="0" width="1" height="1"/>
+                      <rect x="2" y="1" width="3" height="1"/>
+                      <rect x="1" y="2" width="1" height="1"/><rect x="3" y="2" width="1" height="1"/><rect x="5" y="2" width="1" height="1"/>
+                      <rect x="0" y="3" width="1" height="1"/><rect x="3" y="3" width="1" height="1"/><rect x="6" y="3" width="1" height="1"/>
+                      <rect x="3" y="4" width="1" height="3"/>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+            </form>
+          </div>
+
+          <p class="mpt-hint">
+            <kbd>Enter</kbd> to send <span aria-hidden="true">/</span> <kbd>Shift</kbd> + <kbd>Enter</kbd> for a new line
+          </p>
+        </div>
+
+        <a href="#features" class="mpt-cue" aria-label="Scroll to TravelBot capabilities">
+          <svg class="mpt-picon" viewBox="0 0 7 7" aria-hidden="true">
+            <rect x="3" y="0" width="1" height="3"/>
+            <rect x="0" y="3" width="1" height="1"/><rect x="3" y="3" width="1" height="1"/><rect x="6" y="3" width="1" height="1"/>
+            <rect x="1" y="4" width="1" height="1"/><rect x="3" y="4" width="1" height="1"/><rect x="5" y="4" width="1" height="1"/>
+            <rect x="2" y="5" width="3" height="1"/>
+            <rect x="3" y="6" width="1" height="1"/>
+          </svg>
+        </a>
+      </section>
+
+      <!-- Capabilities Grid (Prismatic Sky Transition) -->
+      <section id="features" class="mpt-section" aria-labelledby="feat-h2">
+        <div class="mpt-inner">
+          <div class="mpt-sec-head">
+            <h2 id="feat-h2" class="mpt-h2">
+              <span class="mpt-sr">Built for real trips</span>
+              <span class="mpt-ptext mpt-sec-title" data-pixel-text="Built for real trips"></span>
+            </h2>
+            <p class="mpt-lede">
+              Every TravelBot response runs through the same Spring Boot, FastAPI ML, and MySQL stack powering the main planner.
+            </p>
+          </div>
+
+          <ul class="mpt-features-grid">
+            <li class="mpt-feature mpt-glass">
+              <span class="mpt-feature-num" aria-hidden="true">01</span>
+              <div class="mpt-feature-head">
+                <span class="mpt-feature-icon" aria-hidden="true">
+                  <svg class="mpt-picon" viewBox="0 0 7 7"><rect x="3" y="0" width="1" height="2"/><rect x="3" y="5" width="1" height="2"/><rect x="2" y="2" width="3" height="3"/><rect x="0" y="3" width="2" height="1"/><rect x="5" y="3" width="2" height="1"/></svg>
+                </span>
+                <h3>Plain sentences in</h3>
+              </div>
+              <p>Ask in everyday phrasing—origin, destination, days, group size, and total INR budget—and TravelBot extracts trip parameters automatically.</p>
+            </li>
+
+            <li class="mpt-feature mpt-glass">
+              <span class="mpt-feature-num" aria-hidden="true">02</span>
+              <div class="mpt-feature-head">
+                <span class="mpt-feature-icon" aria-hidden="true">
+                  <svg class="mpt-picon" viewBox="0 0 7 7"><rect x="0" y="0" width="7" height="1"/><rect x="0" y="1" width="1" height="5"/><rect x="6" y="1" width="1" height="5"/><rect x="2" y="2" width="3" height="3"/><rect x="0" y="6" width="7" height="1"/></svg>
+                </span>
+                <h3>Scored transport pick</h3>
+              </div>
+              <p>Evaluates geodesic route distance and budget per traveler with Random Forest scoring across Flight, Train, Bus, and Cab.</p>
+            </li>
+
+            <li class="mpt-feature mpt-glass">
+              <span class="mpt-feature-num" aria-hidden="true">03</span>
+              <div class="mpt-feature-head">
+                <span class="mpt-feature-icon" aria-hidden="true">
+                  <svg class="mpt-picon" viewBox="0 0 7 7"><rect x="0" y="1" width="7" height="1"/><rect x="0" y="2" width="1" height="3"/><rect x="6" y="2" width="1" height="3"/><rect x="2" y="3" width="3" height="1"/><rect x="0" y="5" width="7" height="1"/></svg>
+                </span>
+                <h3>Dynamic destination sights</h3>
+              </div>
+              <p>Pulls destination-specific landmarks around the target city via Gemini with automatic Wikipedia GeoSearch fallback.</p>
+            </li>
+
+            <li class="mpt-feature mpt-glass">
+              <span class="mpt-feature-num" aria-hidden="true">04</span>
+              <div class="mpt-feature-head">
+                <span class="mpt-feature-icon" aria-hidden="true">
+                  <svg class="mpt-picon" viewBox="0 0 7 7"><rect x="0" y="0" width="7" height="1"/><rect x="0" y="1" width="1" height="4"/><rect x="6" y="1" width="1" height="4"/><rect x="0" y="5" width="7" height="1"/><rect x="1" y="6" width="2" height="1"/></svg>
+                </span>
+                <h3>Follow-up refinement</h3>
+              </div>
+              <p>Keep refining days, budget headroom, or transport constraints right inside the thread without restarting your form.</p>
+            </li>
+
+            <li class="mpt-feature mpt-glass">
+              <span class="mpt-feature-num" aria-hidden="true">05</span>
+              <div class="mpt-feature-head">
+                <span class="mpt-feature-icon" aria-hidden="true">
+                  <svg class="mpt-picon" viewBox="0 0 7 7"><rect x="1" y="0" width="5" height="1"/><rect x="1" y="1" width="1" height="5"/><rect x="5" y="1" width="1" height="5"/><rect x="1" y="6" width="5" height="1"/><rect x="3" y="4" width="1" height="1"/></svg>
+                </span>
+                <h3>One-click save to MySQL</h3>
+              </div>
+              <p>When TravelBot builds a structured route, click Save &amp; View Full Plan to persist it in MySQL and open the Leaflet map.</p>
+            </li>
+
+            <li class="mpt-feature mpt-glass">
+              <span class="mpt-feature-num" aria-hidden="true">06</span>
+              <div class="mpt-feature-head">
+                <span class="mpt-feature-icon" aria-hidden="true">
+                  <svg class="mpt-picon" viewBox="0 0 7 7"><rect x="3" y="0" width="1" height="1"/><rect x="2" y="1" width="3" height="2"/><rect x="1" y="3" width="5" height="2"/><rect x="2" y="5" width="1" height="2"/><rect x="4" y="5" width="1" height="2"/></svg>
+                </span>
+                <h3>Live mode switching</h3>
+              </div>
+              <p>Switch transport modes on the saved itinerary page at any time to re-calculate fares and daily stay allocations.</p>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- Starter Prompt Templates (Ocean Silk Waves Transition) -->
+      <section id="presets" class="mpt-section" aria-labelledby="presets-h2">
+        <div class="mpt-inner">
+          <div class="mpt-sec-head">
+            <h2 id="presets-h2" class="mpt-h2">
+              <span class="mpt-sr">Starter prompts</span>
+              <span class="mpt-ptext mpt-sec-title" data-pixel-text="Starter prompts"></span>
+            </h2>
+            <p class="mpt-lede">
+              Load any example prompt straight into the TravelBot composer to test route planning right away.
+            </p>
+          </div>
+
+          <ul class="mpt-prompts-grid">
+            <li class="mpt-prompt-card mpt-glass">
+              <div class="mpt-plan-head">
+                <h3>Coastal Escape</h3>
+                <span class="mpt-prompt-meta">5 days · 2 pax</span>
+              </div>
+              <p class="mpt-prompt-quote">
+                "Plan a 5-day trip from Delhi to Goa for 2 people with ₹50000."
+              </p>
+              <button
+                type="button"
+                class="mpt-ghost"
+                data-use-prompt="Plan a 5-day trip from Delhi to Goa for 2 people with ₹50000."
+              >
+                Load prompt
+              </button>
+            </li>
+
+            <li class="mpt-prompt-card mpt-glass" data-featured="true">
+              <div class="mpt-plan-head">
+                <h3>Heritage Corridor</h3>
+                <span class="mpt-badge">Popular</span>
+              </div>
+              <p class="mpt-prompt-quote">
+                "Plan a 4-day trip from Chennai to Delhi for 2 people with ₹32000 and focus on historic landmarks."
+              </p>
+              <button
+                type="button"
+                class="mpt-solid"
+                data-use-prompt="Plan a 4-day trip from Chennai to Delhi for 2 people with ₹32000 and focus on historic landmarks."
+              >
+                Load prompt
+              </button>
+            </li>
+
+            <li class="mpt-prompt-card mpt-glass">
+              <div class="mpt-plan-head">
+                <h3>International Week</h3>
+                <span class="mpt-prompt-meta">7 days · 2 pax</span>
+              </div>
+              <p class="mpt-prompt-quote">
+                "Plan a 7-day international trip from Mumbai to Tokyo for 2 people with ₹150000."
+              </p>
+              <button
+                type="button"
+                class="mpt-ghost"
+                data-use-prompt="Plan a 7-day international trip from Mumbai to Tokyo for 2 people with ₹150000."
+              >
+                Load prompt
+              </button>
+            </li>
+          </ul>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer with Pixel Wordmark -->
+    <footer class="mpt-foot">
+      <div class="mpt-inner">
+        <div class="mpt-foot-mark" aria-hidden="true">
+          <span class="mpt-ptext" data-pixel-text="TravelBot"></span>
+        </div>
+        <div class="mpt-foot-row">
+          <span class="mpt-foot-brand">
+            <svg class="mpt-mark-sm" viewBox="0 0 34 34" aria-hidden="true" focusable="false">
+              <rect width="34" height="34" rx="9" fill="#e8f6ff"/>
+              <path d="M9 8h16v5h-5.5v13h-5V13H9Z" fill="#06233a"/>
+              <rect x="24" y="21" width="3.5" height="3.5" rx="0.8" fill="#5fb2f2"/>
+            </svg>
+            Conversational AI Travel Studio · Spring Boot &amp; FastAPI
+          </span>
+          <span class="mpt-foot-links">
+            <a href="#studio">Back to top</a>
+            <a href="/search.html">Trip Planner</a>
+            <a href="/index.html">Landing Home</a>
+          </span>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <script src="/static/js/api.js"></script>
+  <script src="/static/js/chat-ui.js"></script>
+  <script src="/static/js/chat.js"></script>
+</body>
+</html>
